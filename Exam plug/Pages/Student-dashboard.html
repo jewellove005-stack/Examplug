@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0e1a33">
+  <meta name="description" content="Your ExamPlug student dashboard for JAMB, WAEC and NECO preparation.">
+  <title>Student Dashboard | ExamPlug</title>
+
+  <!-- Apply the saved theme before the page paints (prevents a light flash) -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = JSON.parse(localStorage.getItem("examplug_theme")); } catch (e) {}
+      if (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+
+<body class="dash">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a class="brand" href="../index.html" aria-label="ExamPlug home">
+        <span class="brand-mark">E</span>
+        <span>ExamPlug<small>Prepare. Practise. Progress.</small></span>
+      </a>
+
+      <div>
+        <p class="nav-label">Study space</p>
+        <nav class="nav-list" aria-label="Main navigation">
+          <a class="nav-link active" data-home href="student-dashboard.html">
+            <span class="nav-icon" aria-hidden="true">⌂</span> Dashboard
+          </a>
+          <a class="nav-link" href="#subjects">
+            <span class="nav-icon" aria-hidden="true">▦</span> My subjects
+          </a>
+          <a class="nav-link" href="exam.html">
+            <span class="nav-icon" aria-hidden="true">✎</span> CBT practice
+          </a>
+          <a class="nav-link" href="#announcements">
+            <span class="nav-icon" aria-hidden="true">♧</span> Announcements
+          </a>
+          <a class="nav-link" href="#timetable">
+            <span class="nav-icon" aria-hidden="true">▣</span> Today's plan
+          </a>
+          <a class="nav-link" href="#saved" aria-disabled="true" tabindex="-1">
+            <span class="nav-icon" aria-hidden="true">☆</span> Saved materials
+            <span class="nav-soon">Soon</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <strong>One step at a time</strong>
+          <p>Consistent practice helps you understand your strengths and areas to improve.</p>
+        </div>
+        <button class="logout-button" id="logout-button" type="button">↪ &nbsp; Log out</button>
+      </div>
+    </aside>
+
+    <main class="main-area" id="main-content">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="mobile-brand">
+          <span class="brand-mark">E</span>
+          <span>ExamPlug</span>
+        </div>
+
+        <div class="topbar-left">
+          <h1>Student dashboard</h1>
+          <p>Your personal exam preparation space</p>
+        </div>
+
+        <div class="topbar-right">
+          <span class="pill hide-mobile"><span class="dot"></span> Student account</span>
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">☾</button>
+          <div class="avatar" id="student-avatar" aria-label="Student initials">S</div>
+          <button class="icon-btn mobile-only" id="logout-button-mobile" type="button" aria-label="Log out">↪</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div id="dashboard-message" class="dashboard-message" role="status" aria-live="polite"></div>
+
+        <!-- WELCOME -->
+        <section class="banner" aria-label="Welcome">
+          <div class="banner-copy">
+            <span class="chip" data-today></span>
+            <h2>
+              <span id="greetingText">Welcome back</span>,<br>
+              <span class="hl" id="student-name">Student</span>
+            </h2>
+            <p class="lead">
+              Ready to practise, learn something new and build your exam confidence?
+              Pick a subject and keep making progress.
+            </p>
+            <div class="banner-actions">
+              <a class="btn btn-cyan" href="exam.html">Start a CBT <span aria-hidden="true">→</span></a>
+              <a class="btn btn-ghost-light" href="#subjects">My subjects</a>
+            </div>
+          </div>
+
+          <div class="bubbles" aria-hidden="true">
+            <span>A</span><span class="on">B</span><span>C</span><span>D</span>
+            <span>A</span><span>B</span><span class="on">C</span><span>D</span>
+            <span class="on">A</span><span>B</span><span>C</span><span>D</span>
+          </div>
+        </section>
+
+        <!-- OVERVIEW -->
+        <section aria-labelledby="overview-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="overview-heading">Your study overview</h2>
+              <p>Your preparation workspace at a glance.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-icon i-cyan" aria-hidden="true">▦</span>
+              <div>
+                <div class="stat-label">Study subjects</div>
+                <div class="stat-value" id="statSubjects">—</div>
+                <div class="stat-detail">Subjects you chose to practise</div>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-icon i-lilac" aria-hidden="true">✎</span>
+              <div>
+                <div class="stat-label">CBT question target</div>
+                <div class="stat-value">30</div>
+                <div class="stat-detail">Questions per full practice session</div>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-icon i-mint" aria-hidden="true">◔</span>
+              <div>
+                <div class="stat-label">Day streak</div>
+                <div class="stat-value" id="statStreak">—</div>
+                <div class="stat-detail" id="statStreakDetail">Days in a row you opened ExamPlug</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- STUDY TOOLKIT -->
+        <section aria-labelledby="toolkit-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="toolkit-heading">Your study toolkit</h2>
+              <p>Small tools that keep you focused every day.</p>
+            </div>
+          </div>
+
+          <div class="tools-grid">
+
+            <!-- Exam countdown -->
+            <article class="tool-card" id="goal">
+              <div class="tool-head">
+                <h3>Exam countdown</h3>
+                <small>Know exactly how long you have</small>
+              </div>
+
+              <div class="goal-badge" aria-live="polite">
+                <strong id="goalDays">—</strong><span id="goalUnit"></span>
+              </div>
+              <p class="tool-text" id="goalText">Set your exam date to start the countdown.</p>
+
+              <form class="mini-form" id="goalForm">
+                <label class="sr-only" for="goalLabel">Exam name</label>
+                <input class="input" id="goalLabel" list="goalOptions" maxlength="40" placeholder="Exam, e.g. JAMB UTME" autocomplete="off">
+                <datalist id="goalOptions">
+                  <option value="JAMB UTME"></option>
+                  <option value="WAEC"></option>
+                  <option value="NECO"></option>
+                  <option value="Mock exam"></option>
+                </datalist>
+
+                <label class="sr-only" for="goalDate">Exam date</label>
+                <input class="input" id="goalDate" type="date" required>
+
+                <div class="mini-actions">
+                  <button class="btn btn-cyan btn-sm" type="submit">Save goal</button>
+                  <button class="btn btn-light btn-sm" type="button" id="goalClear" hidden>Clear</button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Focus timer -->
+            <article class="tool-card" id="focus">
+              <div class="tool-head">
+                <h3>Focus timer</h3>
+                <small>25 minutes on, 5 minutes off</small>
+              </div>
+
+              <div class="seg" role="group" aria-label="Timer mode">
+                <button type="button" id="pomoFocus" data-mode="focus" aria-pressed="true">Focus</button>
+                <button type="button" id="pomoBreak" data-mode="break" aria-pressed="false">Break</button>
+              </div>
+
+              <div class="pomo-ring" id="pomoRing">
+                <div class="pomo-time" id="pomoTime" role="timer">25:00</div>
+              </div>
+
+              <div class="mini-actions">
+                <button class="btn btn-cyan btn-sm" type="button" id="pomoStart">Start</button>
+                <button class="btn btn-light btn-sm" type="button" id="pomoReset">Reset</button>
+                <span class="pomo-count"><strong id="pomoCount">0</strong> sessions today</span>
+              </div>
+            </article>
+
+            <!-- Today's plan -->
+            <article class="tool-card" id="timetable">
+              <div class="tool-head">
+                <h3>Today's plan</h3>
+                <small>What will you study today?</small>
+              </div>
+
+              <form class="plan-form" id="planForm">
+                <label class="sr-only" for="planInput">Add a study task</label>
+                <input class="input" id="planInput" maxlength="80" placeholder="e.g. Maths: 20 past questions" autocomplete="off">
+                <button class="btn btn-cyan btn-sm" type="submit">Add</button>
+              </form>
+
+              <ul class="plan-list" id="planList" hidden></ul>
+
+              <div class="meter" aria-hidden="true"><span id="planBar"></span></div>
+              <div class="plan-foot">
+                <span id="planProgressText">Nothing planned yet</span>
+                <button class="btn btn-light btn-sm" type="button" id="planClear" hidden>Clear done</button>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- SUBJECTS -->
+        <section id="subjects" aria-labelledby="subjects-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="subjects-heading">My subjects</h2>
+              <p>Choose the subjects you want to practise.</p>
+            </div>
+            <div class="mini-actions">
+              <a class="text-link" href="exam.html">Open CBT practice →</a>
+              <button type="button" class="btn btn-light btn-sm" id="editSubjectsBtn">Edit subjects</button>
+            </div>
+          </div>
+
+          <div id="subjectSelectionPanel" class="panel editor" hidden>
+            <div class="editor-tools">
+              <p class="panel-subtitle" style="margin:0">Select the subjects you study for your examinations.</p>
+              <span class="count-pill" id="subjectSelectedCount">0 selected</span>
+            </div>
+
+            <div class="editor-tools" style="margin-top:14px">
+              <label class="sr-only" for="subjectSearch">Search subjects</label>
+              <input class="input" id="subjectSearch" type="search" placeholder="Search subjects..." autocomplete="off">
+            </div>
+
+            <div id="subjectCheckboxes"></div>
+
+            <p id="subjectSelectionMessage" role="status"></p>
+
+            <div class="editor-actions">
+              <button type="button" class="btn btn-cyan" id="saveSubjectsBtn">Save My Subjects</button>
+              <button type="button" class="btn btn-light" id="cancelSubjectsBtn">Cancel</button>
+            </div>
+          </div>
+
+          <div id="subjectsLoading" role="status" aria-label="Loading your subjects">
+            <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+          </div>
+
+          <div class="subjects-grid" id="subjectsGrid"></div>
+
+          <div id="subjectsEmptyState" class="empty-state" hidden>
+            <p>You haven't selected any subjects yet.</p>
+            <button type="button" class="btn btn-cyan" id="chooseSubjectsBtn">Choose My Subjects</button>
+          </div>
+        </section>
+
+        <!-- ANNOUNCEMENTS + TIP + QUICK ACCESS -->
+        <div class="lower-grid">
+
+          <section class="panel" id="announcements" aria-labelledby="announcements-heading">
+            <h3 id="announcements-heading">Announcements</h3>
+            <p class="panel-subtitle">Updates and important information from ExamPlug.</p>
+
+            <div id="studentAnnouncementsList">
+              <p class="panel-subtitle">Loading announcements...</p>
+            </div>
+
+            <p class="panel-subtitle" id="announcement-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <div class="stack">
+            <aside class="sticky" aria-label="Tip of the day">
+              <strong>Tip of the day</strong>
+              <p id="dailyTip">Study in short bursts and rest in between.</p>
+            </aside>
+
+            <section class="panel" aria-labelledby="quick-heading">
+              <h3 id="quick-heading">Quick access</h3>
+              <p class="panel-subtitle">Jump to a study tool.</p>
+
+              <div class="quick-actions">
+                <a class="quick-action" id="practice" href="exam.html">
+                  <span class="quick-action-icon" aria-hidden="true">✎</span>
+                  <span>
+                    <strong>Start a CBT</strong>
+                    <small>Prepare for a timed practice session</small>
+                  </span>
+                  <span class="quick-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="quick-action" href="#timetable">
+                  <span class="quick-action-icon" aria-hidden="true">▣</span>
+                  <span>
+                    <strong>Today's plan</strong>
+                    <small>Plan what you will study today</small>
+                  </span>
+                  <span class="quick-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="quick-action is-soon" id="saved" href="#saved" aria-disabled="true" tabindex="-1">
+                  <span class="quick-action-icon" aria-hidden="true">☆</span>
+                  <span>
+                    <strong>Saved materials</strong>
+                    <small>Revision resources. Coming soon</small>
+                  </span>
+                  <span class="quick-arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </section>
+          </div>
+
+        </div>
+
+        <footer class="page-footer">
+          ExamPlug · Prepare. Practise. Progress. · Keep learning, one question at a time.
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="student-dashboard.html" data-home class="active"><span aria-hidden="true">⌂</span>Home</a>
+    <a href="#subjects"><span aria-hidden="true">▦</span>Subjects</a>
+    <a href="exam.html"><span aria-hidden="true">✎</span>CBT</a>
+    <a href="#announcements"><span aria-hidden="true">♧</span>Updates</a>
+  </nav>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+
+<script>
+/* ==========================================================
+   INTERFACE HELPERS
+   (theme switch, greeting, active-link highlighting, study tools)
+   ========================================================== */
+
+/* ==========================================
+   EXAMPLUG — DASHBOARD UI HELPERS
+   Shared by student-dashboard.html and
+   admin-dashboard.html. No Supabase calls
+   in here: it only handles the interface.
+
+   Per-student tools (streak, exam countdown,
+   focus timer, daily plan) save to this
+   browser's localStorage, keyed by user id,
+   so students sharing one device never see
+   each other's data.
+========================================== */
+
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+
+  const store = {
+    get(key, fallback = null) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch { return fallback; }
+    },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ } },
+    remove(key) { try { localStorage.removeItem(key); } catch { /* storage unavailable */ } }
+  };
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  /* ---------- THEME ---------- */
+
+  function initTheme() {
+    const btn = $("themeToggle");
+    if (!btn) return;
+
+    const apply = (theme) => {
+      root.dataset.theme = theme;
+      btn.textContent = theme === "dark" ? "☀" : "☾";
+      btn.setAttribute("aria-pressed", String(theme === "dark"));
+      btn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    };
+
+    apply(root.dataset.theme === "dark" ? "dark" : "light");
+
+    btn.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      apply(next);
+      store.set("examplug_theme", next);
+    });
+  }
+
+  /* ---------- GREETING + DATE ---------- */
+
+  function initGreeting() {
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+
+    const el = $("greetingText");
+    if (el) el.textContent = greeting;
+
+    const long = now.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long" });
+    document.querySelectorAll("[data-today]").forEach((node) => { node.textContent = long; });
+  }
+
+  /* ---------- TIP OF THE DAY ---------- */
+
+  const TIPS = [
+    "Study in short bursts of 25 minutes, then rest for 5. Your brain keeps more that way.",
+    "Do past questions under timed conditions. Speed is a skill you can train.",
+    "Review your wrong answers first. They show exactly where the marks are hiding.",
+    "Sleep before the exam is worth more than one extra late-night hour of reading.",
+    "Teach a topic out loud to yourself. If you get stuck, that is where to revise.",
+    "Start with your weakest subject while your mind is fresh.",
+    "Read every option before picking an answer. Questions often hide a trap in option D.",
+    "Make a one-page summary for each topic. Writing it is half the learning.",
+    "Practise a little every day. Small and steady beats one huge weekend session.",
+    "Skip a hard question and come back. Do not let one item eat your time.",
+    "Drink water and take a short walk between study blocks. It really helps focus.",
+    "Learn formulas by using them in questions, not by staring at them.",
+    "Mark questions for review in CBT, then use the last minutes to revisit them.",
+    "Set tomorrow's three study goals before you sleep tonight."
+  ];
+
+  function initTip() {
+    const el = $("dailyTip");
+    if (!el) return;
+    const startOfYear = new Date(new Date().getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((Date.now() - startOfYear) / 864e5);
+    el.textContent = TIPS[dayOfYear % TIPS.length];
+  }
+
+  /* ---------- ACTIVE LINK HIGHLIGHT WHILE SCROLLING ---------- */
+
+  function initScrollSpy() {
+    const links = [...document.querySelectorAll(".sidebar .nav-link, .mobile-nav a")];
+    const hashLinks = links.filter((a) => {
+      const href = a.getAttribute("href") || "";
+      return href.startsWith("#") && href.length > 1;
+    });
+    const homeLinks = links.filter((a) => a.hasAttribute("data-home"));
+
+    // Sections in the order they appear on the page (not menu order);
+    // links marked "coming soon" are ignored.
+    const targets = hashLinks
+      .filter((a) => a.getAttribute("aria-disabled") !== "true")
+      .map((a) => ({ a, el: document.getElementById(a.getAttribute("href").slice(1)) }))
+      .filter((t) => t.el)
+      .sort((x, y) => (x.el.compareDocumentPosition(y.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+
+    if (!targets.length) return;
+
+    let ticking = false;
+
+    function update() {
+      ticking = false;
+
+      let current = null;
+      targets.forEach((t) => {
+        if (t.el.getBoundingClientRect().top <= 170) current = t.el.id;
+      });
+
+      const nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 4;
+      if (nearBottom) current = targets[targets.length - 1].el.id;
+
+      hashLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${current}`));
+      homeLinks.forEach((a) => a.classList.toggle("active", current === null));
+    }
+
+    const request = () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    };
+
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    update();
+  }
+
+  /* ---------- STUDENT TOOLS ---------- */
+
+  function beep() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.8);
+      }
+    } catch { /* sound is optional */ }
+    if (navigator.vibrate) navigator.vibrate(200);
+  }
+
+  /* Day streak: days in a row this student opened the dashboard */
+  function initStreak(k) {
+    const value = $("statStreak");
+    if (!value) return;
+
+    const today = dayKey();
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    let streak = store.get(k("streak"), { last: "", count: 0 });
+
+    if (streak.last !== today) {
+      streak = { last: today, count: streak.last === dayKey(yesterday) ? streak.count + 1 : 1 };
+      store.set(k("streak"), streak);
+    }
+
+    value.textContent = streak.count;
+
+    const detail = $("statStreakDetail");
+    if (detail) {
+      detail.textContent = streak.count > 1
+        ? "days in a row. Keep it going!"
+        : "Come back tomorrow to start a streak";
+    }
+  }
+
+  /* Exam countdown */
+  function initGoal(k) {
+    const form = $("goalForm");
+    if (!form) return;
+
+    const label = $("goalLabel");
+    const date = $("goalDate");
+    const days = $("goalDays");
+    const unit = $("goalUnit");
+    const text = $("goalText");
+    const clear = $("goalClear");
+
+    date.min = dayKey();
+
+    function render() {
+      const goal = store.get(k("goal"));
+
+      if (!goal) {
+        days.textContent = "—";
+        unit.textContent = "";
+        text.textContent = "Set your exam date to start the countdown.";
+        clear.hidden = true;
+        return;
+      }
+
+      label.value = goal.label;
+      date.value = goal.date;
+      clear.hidden = false;
+
+      const [y, m, d] = goal.date.split("-").map(Number);
+      const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+      const diff = Math.round((new Date(y, m - 1, d) - midnight) / 864e5);
+
+      if (diff > 1) {
+        days.textContent = diff; unit.textContent = "days";
+        text.textContent = `until ${goal.label}. Make each one count.`;
+      } else if (diff === 1) {
+        days.textContent = "1"; unit.textContent = "day";
+        text.textContent = `until ${goal.label}. That is tomorrow!`;
+      } else if (diff === 0) {
+        days.textContent = "0"; unit.textContent = "days";
+        text.textContent = `${goal.label} is today. You have got this!`;
+      } else {
+        days.textContent = "—"; unit.textContent = "";
+        text.textContent = `The date for ${goal.label} has passed. Set a new goal.`;
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!date.value) return;
+      store.set(k("goal"), { label: label.value.trim().slice(0, 40) || "your exam", date: date.value });
+      render();
+    });
+
+    clear.addEventListener("click", () => {
+      store.remove(k("goal"));
+      form.reset();
+      render();
+    });
+
+    render();
+  }
+
+  /* Focus timer (25 / 5) */
+  function initPomodoro(k) {
+    const time = $("pomoTime");
+    if (!time) return;
+
+    const ring = $("pomoRing");
+    const startBtn = $("pomoStart");
+    const resetBtn = $("pomoReset");
+    const count = $("pomoCount");
+    const tabs = [$("pomoFocus"), $("pomoBreak")];
+    const baseTitle = document.title;
+    const doneKey = k(`pomo:${dayKey()}`);
+    const LENGTH = { focus: 25 * 60, break: 5 * 60 };
+
+    let mode = "focus";
+    let left = LENGTH.focus;
+    let endAt = 0;
+    let timer = null;
+
+    const fmt = (s) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+
+    function paint() {
+      time.textContent = fmt(left);
+      ring.style.setProperty("--p", String(((LENGTH[mode] - left) / LENGTH[mode]) * 100));
+      startBtn.textContent = timer ? "Pause" : "Start";
+      tabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.mode === mode)));
+      count.textContent = store.get(doneKey, 0);
+      document.title = timer ? `${fmt(left)} · ExamPlug` : baseTitle;
+    }
+
+    const stop = () => { clearInterval(timer); timer = null; };
+
+    function setMode(next) {
+      stop();
+      mode = next;
+      left = LENGTH[next];
+      paint();
+    }
+
+    function tick() {
+      left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+      if (left > 0) { paint(); return; }
+
+      stop();
+      beep();
+      if (mode === "focus") store.set(doneKey, (store.get(doneKey, 0) || 0) + 1);
+      setMode(mode === "focus" ? "break" : "focus");
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (timer) {
+        left = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+        stop();
+        paint();
+        return;
+      }
+      endAt = Date.now() + left * 1000;
+      timer = setInterval(tick, 250);
+      paint();
+    });
+
+    resetBtn.addEventListener("click", () => setMode(mode));
+    tabs.forEach((t) => t.addEventListener("click", () => setMode(t.dataset.mode)));
+
+    paint();
+  }
+
+  /* Today's plan */
+  function initPlan(k) {
+    const form = $("planForm");
+    if (!form) return;
+
+    const input = $("planInput");
+    const list = $("planList");
+    const bar = $("planBar");
+    const summary = $("planProgressText");
+    const clear = $("planClear");
+    const key = k(`plan:${dayKey()}`);
+    const MAX_ITEMS = 12;
+
+    let items = store.get(key, []);
+    const save = () => store.set(key, items);
+
+    function render() {
+      list.replaceChildren();
+
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "plan-item" + (item.done ? " is-done" : "");
+
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = item.done;
+        box.addEventListener("change", () => { item.done = box.checked; save(); render(); });
+
+        const text = document.createElement("span");
+        text.textContent = item.text;
+        label.append(box, text);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "plan-del";
+        del.textContent = "×";
+        del.setAttribute("aria-label", `Remove ${item.text}`);
+        del.addEventListener("click", () => { items = items.filter((x) => x.id !== item.id); save(); render(); });
+
+        li.append(label, del);
+        list.appendChild(li);
+      });
+
+      const done = items.filter((i) => i.done).length;
+      summary.textContent = items.length ? `${done} of ${items.length} done` : "Nothing planned yet";
+      bar.style.width = items.length ? `${(done / items.length) * 100}%` : "0%";
+      clear.hidden = !items.some((i) => i.done);
+      list.hidden = items.length === 0;
+      input.placeholder = items.length >= MAX_ITEMS ? "That is plenty for one day!" : "e.g. Maths: 20 past questions";
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = input.value.trim().slice(0, 80);
+      if (!text || items.length >= MAX_ITEMS) return;
+      items.push({ id: `${Date.now()}${Math.floor(Math.random() * 1000)}`, text, done: false });
+      input.value = "";
+      save();
+      render();
+    });
+
+    clear.addEventListener("click", () => { items = items.filter((i) => !i.done); save(); render(); });
+
+    render();
+  }
+
+  /* Called by student-dashboard.html once the student is verified */
+  function startStudentTools(userId) {
+    const k = (name) => `examplug:${userId}:${name}`;
+    initStreak(k);
+    initGoal(k);
+    initPomodoro(k);
+    initPlan(k);
+  }
+
+  /* ---------- START ---------- */
+
+  function init() {
+    initTheme();
+    initGreeting();
+    initTip();
+    initScrollSpy();
+  }
+
+  window.ExamPlugUI = { startStudentTools };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+/* ==========================================================
+   PAGE LOGIC (Supabase)
+   ========================================================== */
+
+  (() => {
+    "use strict";
+
+    const client = window.examplugSupabase;
+
+    const nameElement = document.getElementById("student-name");
+    const avatarElement = document.getElementById("student-avatar");
+    const messageElement = document.getElementById("dashboard-message");
+    const logoutButtons = [
+      document.getElementById("logout-button"),
+      document.getElementById("logout-button-mobile")
+    ].filter(Boolean);
+
+    const subjectsGrid = document.getElementById("subjectsGrid");
+    const selectionPanel = document.getElementById("subjectSelectionPanel");
+    const checkboxesContainer = document.getElementById("subjectCheckboxes");
+    const selectionMessage = document.getElementById("subjectSelectionMessage");
+    const loadingElement = document.getElementById("subjectsLoading");
+    const emptyState = document.getElementById("subjectsEmptyState");
+    const statSubjects = document.getElementById("statSubjects");
+    const subjectSearch = document.getElementById("subjectSearch");
+    const selectedCount = document.getElementById("subjectSelectedCount");
+
+    const editButton = document.getElementById("editSubjectsBtn");
+    const saveButton = document.getElementById("saveSubjectsBtn");
+    const cancelButton = document.getElementById("cancelSubjectsBtn");
+    const chooseButton = document.getElementById("chooseSubjectsBtn");
+
+    let currentUserId = null;
+    let savedSubjects = [];
+
+    const subjectOptions = [
+      { name: "English Language", icon: "📖", description: "Grammar, comprehension and vocabulary." },
+      { name: "Mathematics", icon: "📐", description: "Calculations, algebra and problem-solving." },
+      { name: "Physics", icon: "⚛️", description: "Concepts, formulas and applications." },
+      { name: "Chemistry", icon: "🧪", description: "Reactions, matter and chemical principles." },
+      { name: "Biology", icon: "🧬", description: "Living things and biological processes." },
+      { name: "Further Mathematics", icon: "∑", description: "Advanced mathematical topics." },
+      { name: "Agricultural Science", icon: "🌱", description: "Crops, livestock and agriculture." },
+      { name: "Computer Studies", icon: "💻", description: "Computing and digital technology." },
+      { name: "Geography", icon: "🌍", description: "People, places and the environment." },
+      { name: "Economics", icon: "📊", description: "Markets, resources and the economy." },
+      { name: "Government", icon: "🏛️", description: "Political systems and public institutions." },
+      { name: "Literature in English", icon: "📚", description: "Poetry, prose and drama." },
+      { name: "Christian Religious Studies", icon: "📜", description: "Biblical studies and Christian teachings." },
+      { name: "Islamic Studies", icon: "☪️", description: "Islamic teachings and religious studies." },
+      { name: "Civic Education", icon: "🤝", description: "Citizenship, rights and responsibilities." },
+      { name: "Commerce", icon: "🏪", description: "Trade and commercial activities." },
+      { name: "Financial Accounting", icon: "🧾", description: "Accounts and financial records." },
+      { name: "Business Studies", icon: "💼", description: "Business operations and management." },
+      { name: "History", icon: "🏺", description: "Historical events and societies." },
+      { name: "Visual Arts", icon: "🎨", description: "Art, design and creative expression." },
+      { name: "French", icon: "🗣️", description: "French language and communication." },
+      { name: "Yoruba", icon: "📝", description: "Yoruba language and literature." },
+      { name: "Igbo", icon: "📝", description: "Igbo language and literature." },
+      { name: "Hausa", icon: "📝", description: "Hausa language and literature." },
+      { name: "Physical and Health Education", icon: "🏃", description: "Health, fitness and physical education." },
+      { name: "Technical Drawing", icon: "📏", description: "Technical diagrams and drawing." },
+      { name: "Data Processing", icon: "⌨️", description: "Digital data and information processing." },
+      { name: "Animal Husbandry", icon: "🐄", description: "Livestock care and production." },
+      { name: "Home Management", icon: "🏠", description: "Home care, nutrition and family living." },
+      { name: "Food and Nutrition", icon: "🥗", description: "Food science and nutrition." }
+    ];
+
+    function showMessage(message, type = "info") {
+      if (!messageElement) return;
+      messageElement.textContent = message;
+      messageElement.className = `dashboard-message visible ${type}`;
+    }
+
+    function initialsFrom(name) {
+      return String(name || "Student")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0].toUpperCase())
+        .join("") || "S";
+    }
+
+    function showSelectionMessage(message, type = "info") {
+      if (!selectionMessage) return;
+      selectionMessage.textContent = message;
+      selectionMessage.dataset.type = type;
+    }
+
+    function updateSelectedCount() {
+      if (!selectedCount) return;
+      const count = checkboxesContainer.querySelectorAll(
+        'input[name="studentSubject"]:checked'
+      ).length;
+      selectedCount.textContent = `${count} selected`;
+    }
+
+    function filterSubjectOptions() {
+      const query = (subjectSearch?.value || "").trim().toLowerCase();
+
+      checkboxesContainer.querySelectorAll(".subject-option").forEach(label => {
+        label.hidden = query !== "" &&
+          !label.textContent.toLowerCase().includes(query);
+      });
+    }
+
+    function renderSubjectOptions(selectedSubjects = []) {
+      checkboxesContainer.replaceChildren();
+
+      subjectOptions.forEach(subject => {
+        const label = document.createElement("label");
+        label.className = "subject-option";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "studentSubject";
+        checkbox.value = subject.name;
+        checkbox.checked = selectedSubjects.includes(subject.name);
+
+        const text = document.createElement("span");
+        text.textContent = `${subject.icon} ${subject.name}`;
+
+        label.append(checkbox, text);
+        checkboxesContainer.appendChild(label);
+      });
+
+      if (subjectSearch) subjectSearch.value = "";
+      updateSelectedCount();
+    }
+
+    function openSubjectEditor() {
+      renderSubjectOptions(savedSubjects);
+      showSelectionMessage("");
+      selectionPanel.hidden = false;
+
+      if (saveButton) saveButton.disabled = false;
+      if (editButton) editButton.hidden = true;
+      if (chooseButton) chooseButton.hidden = true;
+    }
+
+    function closeSubjectEditor() {
+      selectionPanel.hidden = true;
+
+      if (editButton) editButton.hidden = false;
+      if (chooseButton) chooseButton.hidden = false;
+    }
+
+    function renderSubjectCards(subjects) {
+      subjectsGrid.replaceChildren();
+
+      subjects.forEach(subjectName => {
+        const subject = subjectOptions.find(item => item.name === subjectName);
+
+        const card = document.createElement("a");
+        card.className = "subject-card";
+        card.href = "exam.html";
+        card.dataset.subject = subjectName;
+
+        const icon = document.createElement("div");
+        icon.className = "subject-icon";
+        icon.textContent = subject?.icon || "📘";
+
+        const heading = document.createElement("h3");
+        heading.textContent = subjectName;
+
+        const description = document.createElement("p");
+        description.textContent =
+          subject?.description || "Practise and improve your skills.";
+
+        const action = document.createElement("div");
+        action.className = "subject-action";
+
+        const actionText = document.createElement("span");
+        actionText.textContent = "Start practising";
+
+        const arrow = document.createElement("span");
+        arrow.textContent = "→";
+
+        action.append(actionText, arrow);
+        card.append(icon, heading, description, action);
+        subjectsGrid.appendChild(card);
+      });
+
+      if (statSubjects) statSubjects.textContent = subjects.length;
+
+      emptyState.hidden = subjects.length > 0;
+      subjectsGrid.hidden = subjects.length === 0;
+    }
+
+    async function loadStudentSubjects() {
+      loadingElement.hidden = false;
+      subjectsGrid.hidden = true;
+      emptyState.hidden = true;
+
+      const { data, error } = await client
+        .from("student_subjects")
+        .select("subject_name")
+        .eq("user_id", currentUserId)
+        .order("subject_name");
+
+      if (error) {
+        console.error("Could not load subjects:", error);
+        loadingElement.textContent =
+          "Couldn't load your subjects. Please refresh and try again.";
+        return;
+      }
+
+      savedSubjects = (data || []).map(row => row.subject_name);
+
+      renderSubjectCards(savedSubjects);
+
+      loadingElement.hidden = true;
+      subjectsGrid.hidden = savedSubjects.length === 0;
+      emptyState.hidden = savedSubjects.length > 0;
+
+      if (savedSubjects.length === 0) {
+        openSubjectEditor();
+        showSelectionMessage("Choose your subjects, then save your selections.");
+      }
+    }
+
+
+async function loadStudentAnnouncements() {
+  const list = document.getElementById("studentAnnouncementsList");
+  const status = document.getElementById("announcement-status");
+
+  if (!list || !client) return;
+
+  list.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.className = "panel-subtitle";
+  loading.textContent = "Loading announcements...";
+  list.appendChild(loading);
+
+  if (status) status.textContent = "";
+
+  try {
+    const { data, error } = await client
+      .from("announcements")
+      .select("id, title, content, category, created_at")
+      .eq("is_published", true)
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    if (error) throw error;
+
+    list.replaceChildren();
+
+    if (!data || data.length === 0) {
+      if (status) {
+        status.textContent = "No announcements have been published yet.";
+      }
+      return;
+    }
+
+    data.forEach(item => {
+      const announcement = document.createElement("div");
+      announcement.className = "announcement";
+
+      const icon = document.createElement("div");
+      icon.className = "announcement-icon";
+      icon.textContent = "!";
+      icon.setAttribute("aria-hidden", "true");
+
+      const body = document.createElement("div");
+
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+
+      const content = document.createElement("p");
+      content.textContent = item.content;
+
+      const meta = document.createElement("div");
+      meta.className = "announcement-meta";
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.dataset.cat = item.category || "General";
+      tag.textContent = item.category || "General";
+
+      const time = document.createElement("time");
+      time.className = "announcement-time";
+      time.dateTime = item.created_at;
+
+      const date = new Date(item.created_at);
+      time.textContent = Number.isNaN(date.getTime())
+        ? ""
+        : date.toLocaleDateString(
+            "en-NG",
+            { day: "numeric", month: "short", year: "numeric" }
+          );
+
+      meta.append(tag, time);
+      body.append(title, content, meta);
+      announcement.append(icon, body);
+      list.appendChild(announcement);
+    });
+
+    if (status) {
+      status.textContent = "You're viewing the latest published updates.";
+    }
+  } catch (error) {
+    console.error("ExamPlug student announcements error:", error);
+    list.replaceChildren();
+
+    if (status) {
+      status.textContent =
+        "We couldn't load announcements. Please refresh the dashboard.";
+    }
+  }
+}
+
+
+
+    async function saveStudentSubjects() {
+      const selectedSubjects = Array.from(
+        checkboxesContainer.querySelectorAll(
+          'input[name="studentSubject"]:checked'
+        )
+      ).map(input => input.value);
+
+      if (selectedSubjects.length === 0) {
+        showSelectionMessage("Please select at least one subject.", "error");
+        return;
+      }
+
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving...";
+      showSelectionMessage("Saving your subjects...");
+
+      try {
+        // Read the existing rows first so we only change what is needed.
+        const { data: existingRows, error: readError } = await client
+          .from("student_subjects")
+          .select("id, subject_name")
+          .eq("user_id", currentUserId);
+
+        if (readError) throw readError;
+
+        const existingNames = (existingRows || []).map(
+          row => row.subject_name
+        );
+
+        const toAdd = selectedSubjects.filter(
+          name => !existingNames.includes(name)
+        );
+
+        const toRemove = existingNames.filter(
+          name => !selectedSubjects.includes(name)
+        );
+
+        // Add new selections first to avoid losing existing choices
+        // if an insert fails.
+        if (toAdd.length > 0) {
+          const { error: insertError } = await client
+            .from("student_subjects")
+            .insert(
+              toAdd.map(subject_name => ({
+                user_id: currentUserId,
+                subject_name
+              }))
+            );
+
+          if (insertError) throw insertError;
+        }
+
+        if (toRemove.length > 0) {
+          const { error: deleteError } = await client
+            .from("student_subjects")
+            .delete()
+            .eq("user_id", currentUserId)
+            .in("subject_name", toRemove);
+
+          if (deleteError) {
+            throw new Error(
+              "Some removed subjects could not be updated. Please save again."
+            );
+          }
+        }
+
+        savedSubjects = selectedSubjects;
+        renderSubjectCards(savedSubjects);
+        closeSubjectEditor();
+        showMessage("Your subjects have been saved successfully.", "success");
+      } catch (error) {
+        console.error("Saving subjects failed:", error);
+        showSelectionMessage(
+          error.message || "Couldn't save your subjects. Please try again.",
+          "error"
+        );
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Save My Subjects";
+      }
+    }
+
+    async function initializeDashboard() {
+      if (!client) {
+        showMessage(
+          "The Supabase connection could not be started. Check your internet connection and script loading.",
+          "error"
+        );
+        if (loadingElement) {
+          loadingElement.textContent = "Supabase connection unavailable.";
+        }
+        return;
+      }
+
+      try {
+        const { data: sessionData, error: sessionError } =
+          await client.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const session = sessionData?.session;
+
+        if (!session?.user) {
+          window.location.replace("../login.html");
+          return;
+        }
+
+        const user = session.user;
+        currentUserId = user.id;
+
+        const { data: profile, error: profileError } = await client
+          .from("profiles")
+          .select("full_name, role, approval_status")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (profileError) {
+          console.error("ExamPlug dashboard profile error:", profileError);
+          showMessage(
+            "We couldn't load your profile. Please refresh the page or log in again.",
+            "error"
+          );
+          return;
+        }
+
+        if (!profile) {
+          showMessage(
+            "Your student profile could not be found. Please contact the ExamPlug administrator.",
+            "error"
+          );
+          return;
+        }
+
+        if (profile.approval_status !== "approved") {
+          await client.auth.signOut();
+          window.location.replace("../login.html");
+          return;
+        }
+
+        if (profile.role === "admin") {
+          window.location.replace("admin-dashboard.html");
+          return;
+        }
+
+        if (profile.role !== "student") {
+          showMessage(
+            "This account does not have student dashboard access.",
+            "error"
+          );
+          return;
+        }
+
+        const displayName =
+          profile.full_name?.trim() ||
+          user.user_metadata?.full_name?.trim() ||
+          user.email?.split("@")[0] ||
+          "Student";
+
+        nameElement.textContent = displayName;
+        avatarElement.textContent = initialsFrom(displayName);
+
+        // Start the personal study tools for this verified student
+        if (window.ExamPlugUI) window.ExamPlugUI.startStudentTools(user.id);
+
+        await loadStudentSubjects();
+        await loadStudentAnnouncements();
+
+        console.log("ExamPlug student dashboard loaded.");
+      } catch (error) {
+        console.error("ExamPlug dashboard initialization error:", error);
+        showMessage(
+          "We couldn't load your dashboard. Check your connection and refresh the page.",
+          "error"
+        );
+      }
+    }
+
+    logoutButtons.forEach(button => {
+      button.addEventListener("click", async () => {
+        const originalText = button.textContent;
+
+        logoutButtons.forEach(b => { b.disabled = true; });
+        if (button.id === "logout-button") button.textContent = "Logging out...";
+
+        try {
+          if (client) {
+            const { error } = await client.auth.signOut();
+            if (error) throw error;
+          }
+
+          window.location.replace("../login.html");
+        } catch (error) {
+          console.error("ExamPlug logout error:", error);
+          showMessage("Logout failed. Please try again.", "error");
+          logoutButtons.forEach(b => { b.disabled = false; });
+          button.textContent = originalText;
+        }
+      });
+    });
+
+    if (editButton) editButton.addEventListener("click", openSubjectEditor);
+    if (chooseButton) chooseButton.addEventListener("click", openSubjectEditor);
+    if (cancelButton) {
+      cancelButton.addEventListener("click", () => {
+        closeSubjectEditor();
+      });
+    }
+    if (saveButton) {
+      saveButton.addEventListener("click", saveStudentSubjects);
+    }
+
+    if (subjectSearch) subjectSearch.addEventListener("input", filterSubjectOptions);
+    if (checkboxesContainer) {
+      checkboxesContainer.addEventListener("change", updateSelectedCount);
+    }
+
+    if (subjectsGrid) {
+      subjectsGrid.addEventListener("click", event => {
+        const card = event.target.closest("[data-subject]");
+        if (!card) return;
+
+        sessionStorage.setItem(
+          "examplug_selected_subject",
+          card.dataset.subject
+        );
+      });
+    }
+
+    initializeDashboard();
+  })();
+</script>
+</body>
+</html>

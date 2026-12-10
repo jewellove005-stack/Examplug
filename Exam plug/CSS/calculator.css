@@ -1,0 +1,271 @@
+/* ==========================================
+   EXAMPLUG — CBT CALCULATOR
+   Self-contained: it defines its own --calc-*
+   variables, so it does not depend on cbt.css
+   or style.css tokens. Every selector starts
+   with .calc- (or is scoped to .exam-header-tools)
+   so it cannot change the rest of the CBT page.
+========================================== */
+
+:root {
+  --calc-ink: #0e1a33;
+  --calc-bg: #ffffff;
+  --calc-text: #15213d;
+  --calc-soft: #eef3fb;
+  --calc-line: #0e1a33;
+  --calc-cyan: #38bdf8;
+  --calc-sun: #ffe14d;
+  --calc-accent: var(--calc-sun);
+  --calc-hover: #eaf8ff;
+}
+
+:root[data-theme="dark"] {
+  --calc-bg: #14213a;
+  --calc-text: #e7edf7;
+  --calc-soft: #101b30;
+  --calc-line: #5f7aa6;
+  --calc-hover: #1c3350;
+}
+
+/* HEADER TOOLS: wraps the switch and the existing timer */
+
+.exam-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* TOGGLE SWITCH (a light pill, readable on any header colour) */
+
+.calc-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 8px;
+  border: 2px solid var(--calc-ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--calc-ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.calc-switch__input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.calc-switch__track {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 26px;
+  border: 2px solid var(--calc-ink);
+  border-radius: 999px;
+  background: #dfe6f1;
+  transition: background 0.18s ease;
+}
+
+.calc-switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--calc-ink);
+  transition: transform 0.18s ease;
+}
+
+.calc-switch__input:checked + .calc-switch__track { background: var(--calc-cyan); }
+.calc-switch__input:checked + .calc-switch__track .calc-switch__knob { transform: translateX(20px); }
+.calc-switch__input:focus-visible + .calc-switch__track { outline: 3px solid var(--calc-sun); outline-offset: 2px; box-shadow: 0 0 0 5px var(--calc-ink); }
+.calc-switch__input:disabled + .calc-switch__track { opacity: 0.45; }
+.calc-switch:has(.calc-switch__input:disabled) { cursor: not-allowed; opacity: 0.65; }
+
+.calc-switch__text { display: grid; line-height: 1.2; }
+.calc-switch__text strong { color: var(--calc-ink); font-size: 13px; font-weight: 800; }
+.calc-switch__text small { color: #5d6c86; font-size: 11px; }
+
+/* PANEL */
+
+.calc-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 900;                /* below the submit / result / review overlays (1000) */
+  width: 290px;
+  overflow: hidden;
+  border: 2px solid var(--calc-line);
+  border-radius: 8px 22px 8px 22px;
+  background: var(--calc-bg);
+  box-shadow: 6px 6px 0 var(--calc-line);
+  color: var(--calc-text);
+  animation: calc-in 0.2s ease-out;
+}
+
+.calc-panel--sci,
+.calc-panel--waec,
+.calc-panel--neco { width: 372px; }
+
+/* Each exam has its own accent colour */
+.calc-panel--waec { --calc-accent: #8be3b0; }
+.calc-panel--neco { --calc-accent: #ffb98a; }
+
+.calc-panel.is-dragging { box-shadow: 10px 10px 0 var(--calc-line); }
+
+@keyframes calc-in { from { transform: translateY(10px) scale(0.97); opacity: 0; } }
+
+.calc-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px 9px 14px;
+  background: var(--calc-accent);
+  border-bottom: 2px solid var(--calc-line);
+  color: #0e1a33;
+  cursor: grab;
+  touch-action: none;
+}
+.is-dragging .calc-bar { cursor: grabbing; }
+.calc-bar strong { flex: 1; color: #0e1a33; font-size: 14px; font-weight: 800; }
+.calc-grip { opacity: 0.55; letter-spacing: -2px; }
+
+.calc-close {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #0e1a33;
+  border-radius: 50%;
+  background: #fff;
+  color: #0e1a33;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.calc-close:hover { background: #ffd9d9; }
+
+/* SCREEN */
+
+.calc-screen {
+  margin: 12px 12px 0;
+  padding: 8px 14px 10px;
+  border: 2px solid var(--calc-line);
+  border-radius: 10px;
+  background: #0e1a33;
+  color: #fff;
+  text-align: right;
+}
+
+.calc-flags { display: flex; gap: 8px; min-height: 16px; color: var(--calc-sun); font-size: 11px; font-weight: 800; }
+.calc-flags [hidden] { display: none; }
+
+.calc-expr {
+  min-height: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  color: #9db1d1;
+  font-size: 14px;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.calc-expr::-webkit-scrollbar { display: none; }
+
+.calc-out {
+  min-height: 38px;
+  overflow-x: auto;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.calc-out::-webkit-scrollbar { display: none; }
+.calc-out.is-preview { color: #7fd4fa; }
+.calc-out.is-error { color: #ff9b9b; font-size: 22px; line-height: 38px; }
+
+/* KEYS */
+
+.calc-keys { display: grid; gap: 7px; padding: 12px; }
+.calc-keys--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.calc-keys--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+.calc-key {
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px;
+  border: 2px solid var(--calc-line);
+  border-radius: 10px;
+  background: var(--calc-bg);
+  box-shadow: 2px 2px 0 var(--calc-line);
+  color: var(--calc-text);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;   /* no double-tap zoom while tapping quickly */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+}
+.calc-key:hover { background: var(--calc-hover); }
+.calc-key:active { transform: translate(2px, 2px); box-shadow: none; }
+.calc-key:focus-visible { outline: 3px solid var(--calc-line); outline-offset: 2px; }
+
+.calc-key--fn { background: var(--calc-soft); font-size: 13px; }
+.calc-keys--4 .calc-key--fn { font-size: 15px; }
+.calc-key--op { background: var(--calc-cyan); color: #0e1a33; font-size: 18px; }
+.calc-key--op:hover { background: #67cdf9; }
+.calc-key--eq { background: var(--calc-accent); color: #0e1a33; font-size: 20px; }
+.calc-key--eq:hover { filter: brightness(1.08); }
+.calc-key--danger { background: #ffd9d9; color: #0e1a33; }
+.calc-key--danger:hover { background: #ffc2c2; }
+.calc-key[aria-pressed="true"] { background: var(--calc-ink); color: var(--calc-sun); }
+
+:root[data-theme="dark"] .calc-key[aria-pressed="true"] { background: #e7edf7; color: #0e1a33; }
+
+.calc-key.span-2 { grid-column: span 2; }
+.calc-key.span-5 { grid-column: span 5; }
+
+/* TABLET AND BELOW: your responsive.css stacks the exam header at 850px,
+   so the tools row stretches to full width like the timer did. */
+
+@media (max-width: 850px) {
+  .exam-header-tools { align-self: stretch; justify-content: space-between; }
+  .exam-header-tools .exam-timer { flex: 1; }
+}
+
+/* MOBILE: the calculator becomes a bottom sheet */
+
+@media (max-width: 680px) {
+  .exam-header-tools { flex-direction: column; align-items: stretch; gap: 12px; }
+  .calc-switch { justify-content: flex-start; }
+
+  .calc-panel,
+  .calc-panel--sci,
+  .calc-panel--waec,
+  .calc-panel--neco {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100%;
+    max-height: 78vh;
+    overflow-y: auto;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -6px 0 var(--calc-line);
+  }
+
+  .calc-bar { cursor: default; }
+  .calc-keys { gap: 6px; padding: 10px; }
+  .calc-key { min-height: 46px; }
+
+  /* keep the last answer options reachable above the sheet (set by calculator.js) */
+  body.calc-sheet-open { padding-bottom: var(--calc-sheet-h, 0px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc-panel { animation: none; }
+  .calc-switch__track, .calc-switch__knob, .calc-key { transition: none; }
+}

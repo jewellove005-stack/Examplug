@@ -1,0 +1,58 @@
+/* ExamPlug responsive layout — CBT and shared page support */
+
+@media (max-width: 1100px) {
+  .exam-container { gap: 18px; padding-inline: 3%; }
+  .question-sidebar { width: 290px; }
+  .exam-header { padding-inline: 4%; }
+}
+
+@media (max-width: 850px) {
+  .exam-container {
+    display: flex;
+    flex-direction: column;
+    padding-inline: 3%;
+  }
+  .question-section, .question-sidebar { width: 100%; }
+  .question-sidebar { order: 2; }
+  .question-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .exam-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 4%;
+  }
+  .exam-timer { align-self: stretch; }
+  .exam-top-details { gap: 7px; }
+}
+
+@media (max-width: 560px) {
+  .setup-wrapper { width: min(100% - 24px, 680px); margin: 18px auto; }
+  .setup-card { padding: 20px 16px; border-radius: 14px; }
+  .setup-card h1 { font-size: 1.55rem; }
+  .setup-field select, .setup-field input { min-height: 46px; }
+  .exam-header { padding: 18px 16px; }
+  .exam-header h1 { font-size: 1.35rem; }
+  .exam-top-details { font-size: .82rem; }
+  .exam-container { padding: 0 12px; gap: 14px; }
+  .question-card, .sidebar-card { padding: 16px; }
+  .question-text { font-size: 1rem; line-height: 1.6; }
+  .option-item { align-items: flex-start; gap: 9px; padding: 12px; }
+  .question-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .question-actions button { min-height: 42px; }
+  #reviewBtn { grid-column: 1 / -1; grid-row: 1; }
+  .question-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+  .question-number { min-height: 38px; }
+  .exam-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .submit-exam-btn { width: 100%; min-height: 46px; }
+  .result-card, .modal-card, .review-panel { width: 100%; max-width: 100%; padding: 18px; }
+  .result-actions { display: flex; flex-direction: column; gap: 10px; }
+  .result-actions a, .result-actions button { width: 100%; text-align: center; }
+}
+
+@media (max-width: 360px) {
+  .setup-card { padding: 16px 12px; }
+  .question-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .exam-top-details span { font-size: .76rem; }
+  .question-actions { grid-template-columns: 1fr; }
+  #reviewBtn { grid-column: auto; grid-row: auto; }
+}

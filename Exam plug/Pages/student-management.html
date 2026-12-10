@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123b5d">
+  <title>Student Management | ExamPlug</title>
+
+  <link rel="stylesheet" href="../css/style.css">
+
+  <style>
+    :root {
+      --navy: #123b5d;
+      --blue: #2563eb;
+      --green: #15803d;
+      --red: #b91c1c;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #172033;
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+
+    .topbar {
+      background: var(--navy);
+      color: white;
+      padding: 20px clamp(16px, 4vw, 42px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 { font-size: 1.35rem; margin: 0 0 5px; }
+    .topbar p { margin: 0; color: #dbeafe; font-size: .9rem; }
+
+    .back-link {
+      color: white;
+      text-decoration: none;
+      border: 1px solid #ffffff70;
+      border-radius: 9px;
+      padding: 10px 14px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 28px auto;
+      padding: 0 18px 40px;
+    }
+
+    .notice {
+      padding: 13px 15px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      background: white;
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+
+    .notice.error { color: var(--red); border-color: #fecaca; }
+    .notice.success { color: var(--green); border-color: #bbf7d0; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat, .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 3px 12px #0f172a08;
+    }
+
+    .stat { padding: 20px; }
+    .stat p { color: var(--muted); margin: 0 0 9px; }
+    .stat strong { font-size: 1.8rem; color: var(--navy); }
+
+    .panel { padding: 20px; }
+    .panel h2 { font-size: 1.1rem; margin: 0 0 17px; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px auto;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar input, .toolbar select {
+      width: 100%;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: white;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: white; }
+    .btn-approve { background: #dcfce7; color: #166534; }
+    .btn-reject { background: #fee2e2; color: #991b1b; }
+    .btn-neutral { background: #e2e8f0; color: #334155; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: .9rem;
+      vertical-align: middle;
+    }
+
+    th { color: var(--muted); font-size: .8rem; text-transform: uppercase; }
+    .student-name { font-weight: 700; }
+    .student-email { color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .status.pending { background: #fef3c7; color: #92400e; }
+    .status.approved { background: #dcfce7; color: #166534; }
+    .status.rejected { background: #fee2e2; color: #991b1b; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .empty { text-align: center; padding: 30px; color: var(--muted); }
+    .muted { color: var(--muted); font-size: .9rem; }
+
+    @media (max-width: 700px) {
+      main { margin-top: 18px; padding-inline: 12px; }
+      .stats { grid-template-columns: 1fr; gap: 10px; }
+      .stat { padding: 15px; }
+      .stat strong { font-size: 1.5rem; }
+      .toolbar { grid-template-columns: 1fr; }
+      .panel { padding: 14px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Student Management</h1>
+      <p>Review registrations and manage student approvals.</p>
+    </div>
+    <a class="back-link" href="./admin-dashboard.html">← Admin dashboard</a>
+  </header>
+
+  <main>
+    <div id="notice" class="notice" role="status" aria-live="polite">
+      Checking administrator access…
+    </div>
+
+    <section class="stats" aria-label="Student statistics">
+      <article class="stat">
+        <p>Total students</p>
+        <strong id="totalCount">—</strong>
+      </article>
+      <article class="stat">
+        <p>Pending approval</p>
+        <strong id="pendingCount">—</strong>
+      </article>
+      <article class="stat">
+        <p>Approved students</p>
+        <strong id="approvedCount">—</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Registered students</h2>
+
+      <div class="toolbar">
+        <input id="searchInput" type="search"
+          placeholder="Search name or email…" aria-label="Search students">
+
+        <select id="statusFilter" aria-label="Filter by approval status">
+          <option value="all">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+
+        <button id="refreshBtn" class="btn btn-primary" type="button">
+          Refresh list
+        </button>
+      </div>
+
+      <p id="listSummary" class="muted">Loading students…</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Registered</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentRows">
+            <tr><td colspan="4" class="empty">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+
+  <script>
+    (() => {
+      const client = window.examplugSupabase;
+      const $ = id => document.getElementById(id);
+
+      let students = [];
+      let busy = false;
+
+      function showNotice(message, type = "") {
+        const notice = $("notice");
+        notice.textContent = message;
+        notice.className = "notice" + (type ? " " + type : "");
+      }
+
+      function escapeText(value) {
+        return String(value ?? "");
+      }
+
+      function formatDate(value) {
+        if (!value) return "—";
+        const date = new Date(value);
+        return Number.isNaN(date.getTime())
+          ? "—"
+          : date.toLocaleDateString(undefined, {
+              year: "numeric", month: "short", day: "numeric"
+            });
+      }
+
+      async function checkAdmin() {
+        if (!client) {
+          throw new Error("Supabase did not load. Check js/config.js and the internet connection.");
+        }
+
+        const { data: sessionData, error: sessionError } =
+          await client.auth.getSession();
+
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) {
+          window.location.replace("../login.html");
+          return false;
+        }
+
+        const userId = sessionData.session.user.id;
+
+        const { data: profile, error } = await client
+          .from("profiles")
+          .select("id, role, approval_status")
+          .eq("id", userId)
+          .single();
+
+        if (error) throw error;
+
+        if (
+          !profile ||
+          profile.role !== "admin" ||
+          profile.approval_status !== "approved"
+        ) {
+          showNotice("Access denied. An approved administrator account is required.", "error");
+          return false;
+        }
+
+        return true;
+      }
+
+      function updateStats() {
+        $("totalCount").textContent = students.length;
+        $("pendingCount").textContent =
+          students.filter(s => s.approval_status === "pending").length;
+        $("approvedCount").textContent =
+          students.filter(s => s.approval_status === "approved").length;
+      }
+
+      function makeCellText(tag, className, value) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        element.textContent = escapeText(value);
+        return element;
+      }
+
+      function renderStudents() {
+        const tbody = $("studentRows");
+        tbody.replaceChildren();
+
+        const term = $("searchInput").value.trim().toLowerCase();
+        const status = $("statusFilter").value;
+
+        const filtered = students.filter(student => {
+          const matchesSearch =
+            escapeText(student.full_name).toLowerCase().includes(term) ||
+            escapeText(student.email).toLowerCase().includes(term);
+
+          return matchesSearch &&
+            (status === "all" || student.approval_status === status);
+        });
+
+        $("listSummary").textContent =
+          `${filtered.length} student(s) shown · ${students.length} total`;
+
+        if (!filtered.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 4;
+          cell.className = "empty";
+          cell.textContent = students.length
+            ? "No students match your search or filter."
+            : "No student profiles found yet.";
+          row.appendChild(cell);
+          tbody.appendChild(row);
+          return;
+        }
+
+        filtered.forEach(student => {
+          const row = document.createElement("tr");
+
+          const studentCell = document.createElement("td");
+          studentCell.appendChild(
+            makeCellText("div", "student-name", student.full_name || "Name not provided")
+          );
+          studentCell.appendChild(
+            makeCellText("div", "student-email", student.email || "No email on profile")
+          );
+
+          const dateCell = makeCellText("td", "", formatDate(student.created_at));
+
+          const statusCell = document.createElement("td");
+          const badge = makeCellText(
+            "span",
+            "status " + (["pending", "approved", "rejected"].includes(student.approval_status)
+              ? student.approval_status : ""),
+            student.approval_status || "unknown"
+          );
+          statusCell.appendChild(badge);
+
+          const actionsCell = document.createElement("td");
+          const actions = document.createElement("div");
+          actions.className = "actions";
+
+          if (student.approval_status !== "approved") {
+            const approve = makeCellText("button", "btn btn-approve", "Approve");
+            approve.type = "button";
+            approve.disabled = busy;
+            approve.addEventListener("click", () => changeStatus(student, "approved"));
+            actions.appendChild(approve);
+          }
+
+          if (student.approval_status !== "rejected") {
+            const reject = makeCellText("button", "btn btn-reject", "Reject");
+            reject.type = "button";
+            reject.disabled = busy;
+            reject.addEventListener("click", () => changeStatus(student, "rejected"));
+            actions.appendChild(reject);
+          }
+
+          if (student.approval_status !== "pending") {
+            const pending = makeCellText("button", "btn btn-neutral", "Set pending");
+            pending.type = "button";
+            pending.disabled = busy;
+            pending.addEventListener("click", () => changeStatus(student, "pending"));
+            actions.appendChild(pending);
+          }
+
+          if (!actions.childElementCount) {
+            actions.appendChild(makeCellText("span", "muted", "No action"));
+          }
+
+          actionsCell.appendChild(actions);
+          row.append(studentCell, dateCell, statusCell, actionsCell);
+          tbody.appendChild(row);
+        });
+      }
+
+      async function loadStudents() {
+        if (busy) return;
+
+        showNotice("Loading student records…");
+        $("refreshBtn").disabled = true;
+
+        try {
+          const { data, error } = await client
+            .from("profiles")
+            .select("id, full_name, email, role, approval_status, created_at")
+            .eq("role", "student")
+            .order("created_at", { ascending: false });
+
+          if (error) throw error;
+
+          students = data || [];
+          updateStats();
+          renderStudents();
+          showNotice("Student records loaded successfully.", "success");
+        } catch (error) {
+          console.error("Student list error:", error);
+          showNotice(
+            "Could not load students: " + (error.message || "Unknown error"),
+            "error"
+          );
+          $("studentRows").replaceChildren();
+          $("totalCount").textContent = "—";
+          $("pendingCount").textContent = "—";
+          $("approvedCount").textContent = "—";
+        } finally {
+          $("refreshBtn").disabled = false;
+        }
+      }
+
+      async function changeStatus(student, newStatus) {
+        if (busy) return;
+
+        const label = (student.full_name || student.email || "this student");
+        if (!confirm(`Change ${label}'s status to "${newStatus}"?`)) return;
+
+        busy = true;
+        showNotice("Updating student approval…");
+        renderStudents();
+
+        try {
+          const { data: sessionData, error: sessionError } =
+            await client.auth.getSession();
+
+          if (sessionError) throw sessionError;
+          if (!sessionData.session) throw new Error("Your session has expired. Please sign in again.");
+
+          // The database policy restricts this update to student profiles
+          // and approved administrators.
+          const { error } = await client
+            .from("profiles")
+            .update({ approval_status: newStatus })
+            .eq("id", student.id)
+            .eq("role", "student");
+
+          if (error) throw error;
+
+          showNotice(`Student status updated to "${newStatus}".`, "success");
+          await loadStudents();
+        } catch (error) {
+          console.error("Approval update error:", error);
+          showNotice(
+            "Could not update student status: " + (error.message || "Unknown error"),
+            "error"
+          );
+        } finally {
+          busy = false;
+          renderStudents();
+        }
+      }
+
+      $("searchInput").addEventListener("input", renderStudents);
+      $("statusFilter").addEventListener("change", renderStudents);
+      $("refreshBtn").addEventListener("click", loadStudents);
+
+      async function start() {
+        try {
+          const allowed = await checkAdmin();
+          if (allowed) await loadStudents();
+        } catch (error) {
+          console.error("Admin verification error:", error);
+          showNotice(
+            "Could not verify administrator access: " + (error.message || "Unknown error"),
+            "error"
+          );
+        }
+      }
+
+      start();
+    })();
+  </script>
+</body>
+</html>

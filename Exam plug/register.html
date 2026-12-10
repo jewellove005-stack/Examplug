@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b36">
+  <title>Create Account | ExamPlug</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/auth.js" defer></script>
+</head>
+<body class="auth-page">
+  <main class="auth-container">
+    <a class="auth-brand" href="index.html">
+      <span class="brand-icon">E</span>
+      <span>ExamPlug</span>
+    </a>
+
+    <section class="auth-card">
+      <p class="eyebrow">YOUR EXAM JOURNEY STARTS HERE</p>
+      <h1>Create your account</h1>
+      <p class="auth-description">
+        Join ExamPlug to practise, track your progress and prepare with confidence.
+      </p>
+
+      <div id="auth-message" class="auth-message" role="status" aria-live="polite"></div>
+
+      <form id="register-form">
+        <label for="full-name">Full name</label>
+        <input id="full-name" name="fullName" type="text"
+          placeholder="Enter your full name" autocomplete="name"
+          minlength="2" required>
+
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email"
+          placeholder="you@example.com" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password"
+          placeholder="At least 8 characters" autocomplete="new-password"
+          minlength="8" required>
+
+        <label for="confirm-password">Confirm password</label>
+        <input id="confirm-password" name="confirmPassword" type="password"
+          placeholder="Enter your password again"
+          autocomplete="new-password" minlength="8" required>
+
+        <button class="auth-submit" type="submit" id="register-button">
+          Create account
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        Already registered? <a href="login.html">Log in</a>
+      </p>
+      <p class="auth-note">
+        New accounts require approval before accessing student features.
+      </p>
+    </section>
+
+    <a class="auth-back" href="index.html">← Back to home</a>
+  </main>
+</body>
+</html>

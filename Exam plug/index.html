@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b36">
+  <meta name="description" content="Prepare for JAMB, WAEC and NECO with ExamPlug. Practise questions, take CBT exams and track your progress.">
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ExamPlug — Prepare. Practise. Pass.">
+  <meta property="og:description" content="Practise questions, take CBT exams and track your progress for JAMB, WAEC and NECO.">
+
+  <title>ExamPlug — Prepare. Practise. Pass.</title>
+
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+ 
+<link rel="manifest" href="./manifest.json">
+
+<meta name="theme-color" content="#101b36">
+
+<link rel="icon" type="image/png" href="./assets/icon-192.png">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ExamPlug">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <style>
+    html { scroll-behavior: smooth; }
+
+   
+    section[id] { scroll-margin-top: 88px; }
+
+   
+    .skip-link {
+      position: absolute;
+      left: 12px;
+      top: -56px;
+      z-index: 1000;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #fff;
+      color: #101b36;
+      font-weight: 600;
+      text-decoration: none;
+      transition: top .2s ease;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* Visible keyboard focus everywhere */
+    a:focus-visible,
+    button:focus-visible,
+    .btn:focus-visible {
+      outline: 3px solid #7aa2ff;
+      outline-offset: 3px;
+      border-radius: 10px;
+    }
+
+  
+    .exam-symbol.has-logo {
+      font-size: 0;                 
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      padding: 6px;
+      display: inline-grid;
+      place-items: center;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(16, 27, 54, .12), 0 6px 16px rgba(16, 27, 54, .10);
+      overflow: hidden;
+    }
+    .exam-symbol.has-logo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Gentle response when hovering an exam */
+    .exam-item { transition: transform .2s ease; }
+    .exam-item:hover { transform: translateY(-2px); }
+
+    /* Respect reduced-motion settings */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="navbar">
+    <a class="brand" href="index.html" aria-label="ExamPlug home">
+      <span class="brand-icon" aria-hidden="true">E</span>
+      <span>Exam<span class="brand-accent">Plug</span></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#exams">Exams</a>
+      <a href="#how-it-works">How it works</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="login.html">Log in</a>
+      <a class="btn btn-primary" href="register.html">Get started <span aria-hidden="true">→</span></a>
+    </div>
+<button id="installAppBtn" class="install-app-btn" hidden>
+    <span>↓</span> Install ExamPlug
+</button>
+
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          YOUR NEXT CHAPTER STARTS HERE
+        </div>
+
+        <h1>Your goals.<br>Your effort.<br><span>Your success.</span></h1>
+
+        <p class="hero-description">
+          Prepare smarter for JAMB, WAEC and NECO.
+          Practise questions, experience computer-based tests,
+          and build confidence one session at a time.
+        </p>
+
+        <div class="hero-actions">
+          <a href="register.html" class="btn btn-primary btn-large">
+            Start preparing <span aria-hidden="true">→</span>
+          </a>
+          <a href="#features" class="btn btn-outline btn-large">
+            Explore features
+          </a>
+        </div>
+
+        <div class="trust-note">
+          <span class="trust-check" aria-hidden="true">✓</span>
+          Learn at your pace. Track your progress.
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Exam preparation dashboard preview">
+        <div class="glow glow-one" aria-hidden="true"></div>
+        <div class="glow glow-two" aria-hidden="true"></div>
+
+        <div class="dashboard-preview">
+          <div class="preview-top">
+            <div>
+              <span class="preview-kicker">YOUR STUDY SPACE</span>
+              <h3>Ready to level up?</h3>
+            </div>
+            <div class="avatar" aria-hidden="true">S</div>
+          </div>
+
+          <div class="progress-card">
+            <div class="progress-heading">
+              <span>Practice progress</span>
+              <strong>Keep going</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill"></div>
+            </div>
+            <p>Every question is a step forward.</p>
+          </div>
+
+          <div class="preview-label">CHOOSE YOUR NEXT MOVE</div>
+
+          <div class="subject-row">
+            <div class="subject-icon math-icon" aria-hidden="true">∑</div>
+            <div class="subject-copy">
+              <strong>Mathematics</strong>
+              <span>Practise your skills</span>
+            </div>
+            <span class="subject-arrow" aria-hidden="true">↗</span>
+          </div>
+
+          <div class="subject-row">
+            <div class="subject-icon english-icon" aria-hidden="true">Aa</div>
+            <div class="subject-copy">
+              <strong>English Language</strong>
+              <span>Build your confidence</span>
+            </div>
+            <span class="subject-arrow" aria-hidden="true">↗</span>
+          </div>
+
+          <div class="subject-row">
+            <div class="subject-icon science-icon" aria-hidden="true">⚛</div>
+            <div class="subject-copy">
+              <strong>Science subjects</strong>
+              <span>Learn and improve</span>
+            </div>
+            <span class="subject-arrow" aria-hidden="true">↗</span>
+          </div>
+
+          <div class="preview-footer">
+            <span class="footer-pulse" aria-hidden="true"></span>
+            YOUR JOURNEY, YOUR PACE
+          </div>
+        </div>
+
+        <div class="floating-chip chip-top" aria-hidden="true">
+          <span>✦</span> Practice with purpose
+        </div>
+        <div class="floating-chip chip-bottom" aria-hidden="true">
+          <span>✓</span> Progress starts here
+        </div>
+      </div>
+    </section>
+
+    <section class="exam-strip" id="exams" aria-labelledby="exams-title">
+      <p id="exams-title">ONE STUDY SPACE. MULTIPLE EXAM PATHS.</p>
+
+      <!-- Exam logos are embedded directly (base64), so no /images folder is needed. -->
+      <div class="exam-list">
+        <div class="exam-item">
+          <span class="exam-symbol jamb-symbol has-logo">
+            <img src="data:image/jpeg;base64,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" alt="" width="36" height="36" loading="lazy" decoding="async"
+                 onerror="this.parentElement.classList.remove('has-logo');this.remove();">J
+          </span>
+          <span><strong>JAMB</strong><small>UTME preparation</small></span>
+        </div>
+
+        <div class="exam-item">
+          <span class="exam-symbol waec-symbol has-logo">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCACAAH8DASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAAAAUGBwgBBAkDAv/EAD0QAAEDAwMBBwEECAQHAAAAAAECAwQFBhEABxIhCBMiMUFRYXEUIzJiFRZCQ4GRkqEJUnLBFyRTgqKxsv/EABoBAAIDAQEAAAAAAAAAAAAAAAIEAAMFAQb/xAA5EQACAQIEAwUGBAQHAAAAAAABAhEAAwQSITEFQVETImFx8AaBobHB0RQjcpEVMkJSFjNigqLh8f/aAAwDAQACEQMRAD8Av9o0aNSpRo0aNSpSU9cFLYudm33pSW577anWmldO8SnGSn3xyGceWRpVznUNdo+3q3M2t/XC0Vqaue13f0rT1pGSvgD3jRA/ElbZWkj1yPXGljZHeChbxbYRLjpbgblpAamw1KyuO8AOST/MEH1BB9dZNjF3lxD2sRETCkeIkA+YmDzKsIECbmQFQy++pN0g3rURR9vK1VSrj9khuv5zj8KSr/bS0p5pDqG1uIStfRKSeqvpqL99LgitdmC+ZzLvDuaZJaVyGClXBQxj667xPE2jYuWMwzsGAE6zH0kVy0pzBo0p37e3I3d+11BuZtYWmowWZXIHP40BX++nLquvYqucV7srUqAt7vH6Q87T3B6pCVEoH9CkasVprBKyWuxcyUJU+OUlZ98TQvvI56/vrRrBIGgnGq+9pDtDw9rKIi27bS3U7zqYDUKCjxd2VHiHFgemTgDzUeg6ZIsvXuzhVEsdAOp+gG5J0A1NcVc1TjEr1KnVqVSYkxD0uIEl9tBz3eRkZ9sjSlqNtkLGl2PtZFZrctc64KgTPq8505XIkudVkn2HRIHkEpSBgDUk6X4bdvXrAuXokyREgRy31215eQorgCtC0aNGjT9V1g+WkyPWojtQcgOlUaShRAae6ch7pPqDpU0hXPa9PuejrhTC6y5jLUmOstusq9FIWOoI1ncR/FhBcwcEjdT/AFDoDyPQ7dRzFlvJMP8A+UuZHlnWdVlqu8977CXKzRt4IDtbtV9wNwrtgMeJGfJEppPQL/Mjor0SDkCebWvW2L4t5mtWtWodShvDKHY7gWPp09R7a5heJJeVS4Kk6CeZG4B6jmphhzUV17RXbUevXSt2XUKS9NdokiS0H3GySyvpySfbPn5j+eubb9wVvsm9smrsQm3lW5KfS87CT5Pw3FFSSgeXNslYHuAU+upm7WO7NNorMqyLholZhXRHZTULcuKlrS2nvM8c8goKQB4kqTggg/IxS+99w7x3Jq1Pm3fVDU5kOOIUdYYShZTyzg8AOSiT5+urvZ7BYrirvfxCAWGDKZlWjQqRuMyMCM0iDmgTXb7LaUBT3vU/uOVXa3+30ZtTcTaXcy2ak7OoExuQuUxFX4ZUdSW8kJPQqTnIz5EEdMnUJb3dqIXku57fseO+LauKKyiT+kmih1h5KjzLSQojCk8AeXqCR56jCNs9dyKTGnXnU6TZVNUkmOblm9w6pJ6nuoo5OnPn+EZOtmJt/tg+l5Cd16pUXY6O8fVRrTkvtNJzjJUtaSBn1IA13CcO4FYZb2Ic33QkkojMpOYkE5AwzCYPeE7ERAEZ77CFGUHqRPxirAdgy941Hj3zQqnJSzFYabq/NZwlCQChwn2HgQSdWytjdCJPs2i1+tuNw1XDICKTCOEuuoVlTfQ+alIHPHoPodc0HdurUbcfiULeiFT5LzSmnIlxU2ZRVOoJIUhS8KRxJSRhRwSD7aVrjuPfSyL5te/rsCaiiiNhmjzxwlUxSOBR4HGCEFSknqchZIHtpXiOFuY7Htd4dighfMVRwyEtlA0DgB5ImdlmdaJCESLizHMQflt9avV2je0NR9mrRVEhram3RNQoQoPLPH0LjmPJCT/EnoOuSKqdk6yazvD2j5u595vOVFqkuCS7IfGQ9LUPu0geQDaeoA6DwarfdV0169Lum3Ncs9ydUpi+brq+gA9EpH7KQOgSPLVsez/2jdttu7ZtCwY6X6XGcS7MuCsz092gSeJVwTxyVBSgEg9AAEjqfLU4rw6/w/AlzbNy7d0cqJyW92UeBiCf5mkkCQqiq06u8AwBtPM+vW5roAhISAkAAAYwNfWmjZFdrF0wV1+VDcp9Nk+KFFkN8Xi36OLB6pKvPieoBGcHIDtzjSeAxi4uyLyKQpmJ0kDn5Hl4VLiFDBrOjWhOrVLpjXeT58eOnIALiwMk+g9z8a9YE9qoxjIYQ6G84SpxHHl8j40S47Dte/DrcBfeJ1/ap2bZc0aVtaNGjTdBSNc1s0O7ral0G4KcxOgSmy06w+gKSpJ+DrntuntHuZ2XLycvna6t1H9WHHAta0EuCOM9ESUHo436BZ6jyJBwTfy8Icl+jqfhV6TR5SBhqS2jvEJV6FSCMEenX+3nqo9w9r2p2XeM+wNzbbod2Q0ISF1K35AU282sdOTThICsHxJ5nHyDrBGLunHXMNYsZ2gErKlbif6lOoIOikAsOQIkUyqAIGLQPkfOoR3J3kqvaUotq2mbIH67sTShubEeHcutqQQsYPiSOiVKKiQkIzk6+rapsW0Hmqbt041LrK1qjSL4XGLodfT1ch0hKhwDgQlwh5WCstkJI6DWzeatsrUQz/w+lTbZTuE0ha5c9glVDpalFK0oQFcgl9we+Q2g48JGvWQHFvCgU+ImoUdUpNLp1r0xamY9aqbaSHktrUQsQkZQpwZwpeEpUeSnCd3Erdwy2sPbZMOczBHnUz3s2YwQGkBCQsKzucuVh0LDEsZbw9fHfUAVqUyPDiJl3PTYUKrTETZajd1ZqY+wKZdbDaWXn5KAZLg6ucW0ckKwPVQS2UVO0YNcueW5uJRh+sYWmdCp1BnSYyEqd70obcUtpRTy9euQdaN4WBvhWrmpirqtOsKmTXVQaXF4NoaQUIK+4jtIVwaQEJJASAMAnqdI07ZvdSmyacxPsSsR3alIESGlxCPv3ilS+7Hi/FxQo4OOgOtvA4XhzKGvY9AzjZXQ6KZ3fMCFIJlVUCD4mqXe4DpbOnUH6VKDF4sV2a99jr9h3NKlSYsx2JU25FFelPRcCOgmRyYUgBIT3YUkHkr1USd2jpdptwz6bay27JqSozkibbVXQtUOQ02wCUSI7uUPJdUHnDIQcIbSgDKlBIhGvbcX3bVap1Fr1qVKJUKmD9iiFsOOScHiQhKCok5IGNSGmg7kbf2vT4269r1yLaRdSmHUErSqZQXlfhdjLSoqaORksqwhYBAwrBCeP4TgUtoMJiUcXB3VlSXjTuqCEeI0UKDpAbkTt3XJOZSI+HnzFJd2WJTa5Qpl02ZRpdDqEFhMysWlJSvnGYV1EyGVgLcinoSlQ5N5GcjS12aaJtgu+pF57pXTS6dTaCpt2PT5boCpTxyUr4n8SUcfIZ8RGeg6rSXrnYuGTVkyac7d9Ofbmxai0oLVVO8QhDCgtwttIgPslDfd5W4twnpnOIu3Qt+l0y4YNxW1GVGt64o5qMGOrzhLCyiREPy06FJ/0lOnOHYu7j7LcIu3iocDKwOYxozJJ1YMslGPey5gdVkhcQWz2oG3L6/vV2Lu7eW3NEaVEsyh1SvuIHFDnD7Mz/UvxEfRJ1DK+1F2it5bqTam3sCJS3pOcIp7XeLaR5c3HnPChI/zcR8ZPTUBbaWXFv8A3Hh23OuWnW9FcSp16fOcShKUJxlKORAUs56Akep9Ma6Y7PUnY3bSgItuxa7RZMsgOSHmpKH5MhQHVaykkn+WB5AAdNK8aThfCD+FuNnuQDN1otquwJUZUbYwoHmRpPbPaXe8Bp4b/vqa0tnuz4q1nGbq3IuCbeV4KTn7XUHVOtRM+aWEKOEfKsAn4HTU8pASnAAAGvCJNYnNd7HDhR6KWgpz9MjrrY1VgLFhE7SyQ2b+oRr5RAA6AAAchXLjMTDVF9z740C2JL0d+2rvnutK4qFPokiQkn4WhJSf4HUW13tq29SCtDW2V/OrT6P0pTAH15EY1Z4tIV+JCSfka8lQYqx4ozR+qRpNMJjx/mXs/lCfJWPxo89vkv1qjla/xBHu7UzD2udQlQIP2+aG+n0CDqnX/MXzuUEtssMSK/VQkNRgAhtUh7GEj2BX/bXWbdSWbXsWfVqPtsi6JTDRcTGQGkBWPPJX7Yz6n2BPTXMy2LtdvXtc2zd1Qg0+nrnXDCcVGgtd2y2O8QlIA/gMk9ScnWvwPF9kcZcs2Ie3bMsbjMZiVXKwGh1MjTSNTsF1JyAnQnaI+VOm94NJu2detUYh02SIlRNKo6U1IsyWWYiURWG2mghQUhRUFqCuIVgAKCiAY63Hmpj7gKoNKeW1AtptNGhFpRTjuSQ66CPJS3i64T+Ye2pTtxCW7Ap0yozYKVtXg3HcjvRmQ+tJqSFrKHVcVkZxkI731zwGoLr6XkXdV0STl5M+QHD+bvVZ/vnTvsrbDYhrLGVtAqAZI2VZ102HL+49aHFGFnmf+6s5d0O5N5+zntheFurmLuOBUE0mU7HdKS0skNKfVg+HCm21lWRhKznodLm8FCh3pftgblw6m9VLJjQXp1TmR1LbaLUNRdKgMjgt3JbHkc9PTUNbV7kVuk7O3htlblPqs+vXAtApTdOYLikc093JJIOR92E46YyckjW1dF33naHZZp+z1ftWt0SQ9OcdXKmMd2y/D596lptQOFHvCeQ9Ake+vEf4b4hhOIphsMVUW7txbYkBuxvKWdgNz2ZICRzBmn/xVt7ZZp1AJ/Uuw9/OtSyNy7+r26d01Ok2wq5rruaE/FikuKKqUhZJUWvRCEpUE+aQOI69SC/4MKqUbsPbkUav3ZTbgdiyI6W2YcwzRT3FLaJbLxHEqyOWEFQSQeuTpndme7Y1uXXcdOm2nWK/Fq9NEZ/9FsB1bCAo57wlSQltQUQVFQwQPP0e7N7bW2Hade2wvjZm6rZoNQcRLjx3HVPyJ/Hj4lulSeJBQjiUKKQD1+Wfaa1ct8TODwWD0tth3GTKWZbZEwGcFco0CouskswB1DDMDbzu+4YazAnyHPxqPdta2/Lt+irW9J72h1ZqlvFjJccp8wrU2kAKSctyG1FGFDBe6Ea3L7o6E7X3dRxT0wEW/XItap8ULSsxo05KmHmeilceLrTeQSSFA5OdNG1ExavSL+RAaFJgzl09uM0Ct37J3lTb7sAjxKKEcvk8emlxqis27Zu6EREypO95Q4SnmqtG7iWy8am2AlxPJXUhJWDnqlxOdeixdhLPEGvI2Vhctwsf3NbLagxP5jrz0MAxSyNmtweh+R+wqHy2Xfuko5KV4UpxnJPQdNdXez5aMSgbdwSraOm2XKW2O+bS+2+8ogDxLWBkkn0JyPfXKJWcHHnjpro92dt5tiXLYptuxbkqMWstoSC1c8ta3luYweLiyUq6+QSegxgDTXt3avNcwlxRNtWJY65RtqxhlHhKg9HXWa8ERlcczt609cjVrQMazryZksSGg4w6lxBGQUnOvUHOlUdXUMhkHpXCI0NGjRo0dSod3xs64L2s+ZQ2byqNAhPtrSlqjxw5IleH8ClHySc4IBBVnGQM55SIVUrYupC1x3YtSpUxKyy4ngtt1lwHiR6EKTjGuy973JQ7XtOTVbgr8ejU9pJU/JcUEkJ9gT5E/wA/brrlPv1eFjXzvFKrlgUVyn00tBDr7ieC5z3JRVIUn0JyBk4Jxkgao9lDetcUxOEgvZuCSdO62uhMyZBgAxAAyiMxq3EQ1pW2I+Nb90bfOXFvlW5lFq9MplOnFqvQZMp0NksTCHWy0nzWUrUU8U9cpwATpp7kw3F3b+sqYy2I9eSZxbUMFmVnjLYI9FIfC+h68VIPrp2bfXBNq1v06LTVLVdlpFyVSmkKUldSpyiVyYSSkglaDycQkEFSFOp+CkVS6bSm1qdQHTJlW1MUh/8ASLEVtlcaXxwJUeMgBLaOPFtbGTzSjPLmEkafD7uOw+MFlxmFlcpAGpX+7xLAKw8Q6ASCRXcCMk7T6+/wNP2gQqNZ3YmFzvt1oP3RWTCnSqM620+IzZWEsFxaVcG1KbJIHVRIB6dNNlvdOyaTsXcW29LtS458aqK+0Mv1qpsuJgvJ/C40hDQ4noCcHr74069ub3pVgWFP2/3Wo4uDburul6HWKaDJjBZIKgCCFDJSlXHwutqB8PXTUv8AqOwNPtyXTdsbfrVUqcwBIqtXecDcFPIKPctqwVLIHHkRgAnqTrAwVjtuIXrGNw127nvdolxD+XEgrmOZcptxBU66QAZimHaLatbYCBBB38fOaXd4qP8AqP2cNtLZo/JqBW466vVFjwmbKKGlJ7wD8SUBwhIOcYHrqKa9fl13PaNCtmuVRU2n0NK0QErbTzbSoJHEr81ABKQM+QGpbpO5u2F7bB0jbjdk1alTqIQ3S6xTY/fniE8U5T1OeOEqSRhXFJBB0j1u1ttqVJo0eHTagGW+TiG68+mJOrjiscS63kJhQUBJJUrC1gq45zyS7wHF/wAPH4TimFY4hLl1g+UENmLEOrnTVSFMaqP5oUEgMQvaHNaYZSAI+hHnrXztzQ5UWDQqchqcKjU5IuJaIqcuJjx0LTDBAQtRDjq3XCEoWrgkKCCNeV31ZDGz9WkN8G27hrLNPp7LYSEIgU5KirgEgAoL7yQDgZ4HoDkBzJRcCKnUKDArERqs16Ol2o1VrLRiNtlKn3pCeZbTBaYKQwUghQ7tTakqynUR39ccC4LlZj0JDzVvUmMmm0lp7ov7Ogkl1Y/6jq1LdV8rx6at4ZZucT4l2zjSQxPgDmH7uFC9VttMTXLjC3bj3evd8TUkbKdmqqb22pMrFGvaj05+JJMd2A+ypx1AABCzhQwFZOPodSW5/h9X8WyE3xQV/CormP8A601uxoiCndp96NfL1DuDwoj0txtJj1RjBK0KJ680nBGOo6nqOQ10xhuPuw0KlMdy95LRkEA/B9tTF8Wx44piMGuIdQsEdxIgiYlkMx1kz5hoEW0FtXyjXxP3qnVgdnrtPbZutptrdqjOwW/KnT0PPsY9gFHKP+0jVn7Sk7gfYW2bzp1HEoDxv019ZbPyAsZH06/XTt0azH4YWvC/2zAzJgIob9QVADPU69CKLte7lgfH71hSglJJIAHvqEd1+0VRLKluWzadMmXheChhFHpCC6ponyU8pIIbT9ep9AfPUpVCjTKwpbE+cpqEencRspKh+ZXnn6azQbQtq2YhjUOiw4LZUVK7loJKlHzUo+pPueulrtzHYq6US3ktjmTBbyAkge9WPIrvRAW0EkyflVGahsD2k+0HcaK9udVYtuU8K5MQXVlwR0n/ACMpOOX5lqKv/WnVdvZc2X2T2Mr14XaJtyzY0NYaVNfLSS8ocUBCEcQk8ikA9cauvgD00wr9sKlXvOgOXYhMihUl0T0wlKyh95IPEuJ/aCc5APTOCQcDR4+5icNhVRXYLI7tv8tQJljIM7Tq7NrqZNdt5XfUD36+vdFceYz1Ro9TjS47sqDPjKQ+y8jk040sYUlaT0IPkQdP18W7uc4ZiZVOtq83Dl9mQUx6bV1n94hf4Yr6v2kqw0s9QUE41bntQ7Tw7gtGgyqbRYou646/FgsS1t+NljgsBBUOobShJUR8Z89Vn7Q+zVE2Urlu27BrUyp1KXAXJqCn0pDYVyCUlCQMpB8Q4knyHXXoeF+0mH452BKtZxLSBAmBlz97SCjCYDQZBjKwkU3cObGYTK+hpUfOKvjbatPQZCapb0p4AOxpDfFuSn05IUC28n2OFD2OvUXky54p1iWbMcx1cNOcjk/JDLqE5/hpftt3eKmbdQarRo8+oWrOqH6MiwpbDdQivyMH7tEZ0KxnBGUpAJBGcjSfJvViNNei1faexxNZWWnkLp0iKtK0nBCm0PpCSD5jA1sB+3uNmtJccaE23AbTQ5gYIg8szRVUZQDJA8R6+VJ/6/1aCOVCp9DtxXX7+lQEtPAfD7hW4PqFA69KNY1w3HEcuSrPopFEWsrkXDXFqQys+Z4E5XIc/K2FE/HnrZb3Kmw1pVb1n2ZQ3/JMiHR0vvAn/KuQp0g/TrrbqFobp3ptrL3fqqplbo0N5UZ6dJmd66zxIBw2TlLYKgPCAB7YGdE7Pho7qYfOQuZiGck7ADYnpLN+k1wAN1aOXKtO4Ltpka2XLMsdqWxRnCj7fUZmBLq6kdUd4ASGmEnqhhJIB8SipXlMWw/ZytDfLZqozIVyT6Xd1PmraezxcY4EBTeWyAcEHzCgcg+2oL2/YoErde24l1MF6iv1Flma3zKOTalhJyodQMkZx6Z11C2d2Jt/Zu5azKtQvO0ytFDoS+rmuKUpICAs9VIOTgHOCT166x/aDEDhwt4DCdotwsrlxBmTlOY6kxv/AC5RCgwIFW2B2ku8RtH29TVEqzshvZ2f9wKbeTVu/pdmkSkymp1NSX2lAeYcRjmgFJIJwQM+eukO1+4dG3O2ypl20R4LZlNguNk5Uy4Oi0K9lJUCD8jTwcabdbKFtpUk+YIzpDptpUih1V+dQ4rdPMpZclNMNhKH1EAclAftdB1+NY+NvY+5ft3mAcjusR3SV5SNiVJmQV0LDLqIsXs8pG33pf0aNGn6qo0aNGpUo15vsNSWS08hK0HqUq8j669NGhZQ4KsJBqbUm1ChU6pzoMybGQ69BcL0dR/dqIKSR/AkfQnXMntWzZ999tGdQKSkyJLf2WkRW09fvFDkR/U71+muoUt5LEJ55ZwlCCon+GqA9mO0VbpdsC7t1qi131OptQkOx1qGQp9xRSjH+lof+adKWbiYHFXMXaUZwh97sVS3P/IHoJNWgF0Ck6T8NzVvLG2nodrbY2jbCWGnGqEEOpK055vBBBc+CSpRz+Y6i+/+yxYFy3Fft0S6Mt2rVSJ3sN0rUluO93fHmhKSAV8kpJJz/fVl0/h18PNhxhaD5KBGs5+Ci2Dcwrsl3mwJBYxGp6ZgGI5ka7mTGIJMMJHTpr6FUc7LGz1rV3aS1twxQGlXNRq1JEl0gqW+kFbfEjOPCCCnp4SnPqdWgoO1tDpEC77fTTm1UWvynZrkdQHAreSA6kD0BIyflR00OzfRV2u5uLa6my21DuuU4ykj908lt5GPjDmP4anXAxpTD4C3xS63Errsc5YwTICkvC9Yh9p0I0jWje4bQ7IAaR9PtXHDeLbWo7Tbv1S0ZHeBhpffU+Qr96wonu1Z9SnHE/KT766m7H3ii+9grXuULCnZMFsPYPk4kcVj+oK1E/bJ2bO4O05umjRO8r1BCn2wgZU+xj7xv56AKH5kj301OwDeP6Q2xrlmvPArpc37Qwknr3Tw5dPjkHP569JiMW2IsWbt4zdst2bnqrjut/uZVHTNmA2qgKAWy7HUe7l65VcbRo0atqujRo0alSjRo0alSjRo0alSmLvHcRtXYm6q+nl3kWnPKbA81L4HiB8k4Gmx2Z9tBtj2fqPSJLQTVJTf22oKx1L7niUD9OifokaeN/UFN0w6bb8htS4b01t6QnjlKktKDgSr4JSP5adraA22EJGEgYA1hWC2I4jdkd23lHmcpIjyDtP6h0phoW0Op9fSvvWFeWs6NbtL00qFRlUvce45qGSlmpdy+VBPRS0oCD19TgD+Wnb6axjWdIcPwIwVtramQWY+UmY8hsKO4+cya832UPsKZcSFIUCCD6jVLbVtBzYL/EKbgxUdza16sPJiYGENvA96WvYYPLiPZwD01dbTH3I25p+4EKkl5xUafSakxUoctvAWyttYPQkeRTySR6hR+NU8Vt3Baa7YEtEEdeanzVgGHkQN6OywmG29fSnuCD5azr4aSUNpSTkgAZ99fetNSSATVNGjRo0VSv/Z" alt="" width="36" height="36" loading="lazy" decoding="async"
+                 onerror="this.parentElement.classList.remove('has-logo');this.remove();">W
+          </span>
+          <span><strong>WAEC</strong><small>School examinations</small></span>
+        </div>
+
+        <div class="exam-item">
+          <span class="exam-symbol neco-symbol has-logo">
+            <img src="data:image/jpeg;base64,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" alt="" width="36" height="36" loading="lazy" decoding="async"
+                 onerror="this.parentElement.classList.remove('has-logo');this.remove();">N
+          </span>
+          <span><strong>NECO</strong><small>Exam preparation</small></span>
+        </div>
+
+        <div class="exam-item">
+          <span class="exam-symbol practice-symbol" aria-hidden="true">✦</span>
+          <span><strong>Practice</strong><small>Build your skills</small></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="public-announcements" id="announcements" aria-labelledby="announcements-title">
+      <div class="announcements-heading">
+        <div>
+          <span class="announcements-eyebrow">STAY INFORMED</span>
+          <h2 id="announcements-title">Latest Announcements</h2>
+          <p>Get the latest JAMB, WAEC and ExamPlug updates.</p>
+        </div>
+        <span class="announcements-live">
+          <span class="live-dot" aria-hidden="true"></span>
+          Latest updates
+        </span>
+      </div>
+
+      <div id="publicAnnouncementsList" class="announcements-list" aria-live="polite">
+        <div class="announcement-loading">
+          <span class="announcement-spinner" aria-hidden="true"></span>
+          <p>Loading the latest announcements...</p>
+        </div>
+      </div>
+
+      <p id="publicAnnouncementsMessage" class="announcements-message"
+         role="status" aria-live="polite"></p>
+
+      <a href="#announcements" class="announcements-refresh"
+         id="refreshAnnouncements">
+        ↻ Refresh announcements
+      </a>
+    </section>
+
+    <section class="features-section" id="features">
+      <div class="section-heading">
+        <span class="eyebrow">BUILT AROUND YOUR GOALS</span>
+        <h2>Everything you need to<br><span>prepare with confidence.</span></h2>
+        <p>A focused study experience that helps you practise, learn and measure your progress.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon purple-icon" aria-hidden="true">⌘</div>
+          <h3>Real CBT experience</h3>
+          <p>Practise navigating questions, selecting answers and submitting timed exam sessions.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon blue-icon" aria-hidden="true">✓</div>
+          <h3>Results and review</h3>
+          <p>Review completed practice sessions, see your score and learn from explanations.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon orange-icon" aria-hidden="true">◷</div>
+          <h3>Personal study plan</h3>
+          <p>Organise your study time and stay focused on your preparation goals.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+      <div>
+        <span class="eyebrow">SIMPLE TO GET STARTED</span>
+        <h2>Your preparation<br>starts with <span>one step.</span></h2>
+      </div>
+      <div class="steps-list">
+        <div class="step"><span>01</span><div><h3>Create your account</h3><p>Register and wait for account approval.</p></div></div>
+        <div class="step"><span>02</span><div><h3>Choose your subject</h3><p>Select an available subject and exam type.</p></div></div>
+        <div class="step"><span>03</span><div><h3>Practise and improve</h3><p>Complete your session and review your results.</p></div></div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div>
+        <span class="eyebrow">YOUR FUTURE IS WORTH THE WORK</span>
+        <h2>Make your next study session count.</h2>
+        <p>Build a habit. Strengthen your knowledge. Keep moving forward.</p>
+      </div>
+      <a href="register.html" class="btn btn-primary btn-large">Join ExamPlug <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand" href="index.html" aria-label="ExamPlug home">
+      <span class="brand-icon" aria-hidden="true">E</span>
+      <span>Exam<span class="brand-accent">Plug</span></span>
+    </a>
+    <p>Prepare. Practise. Progress.</p>
+    <span>© <span id="year">2026</span> ExamPlug</span>
+  </footer>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2" defer></script>
+<script src="js/config.js" defer></script>
+<script src="js/app.js" defer></script>
+
+
+<script>
+  "use strict";
+(function () {
+  "use strict";
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ==========================================
+     1. BUBBLE FIELD
+  ========================================== */
+
+  function initBubbles() {
+    const main = document.getElementById("main-content");
+    const hero = document.querySelector(".hero");
+    if (!main || !hero || reduceMotion) return;
+
+    const field = document.createElement("div");
+    field.className = "bubble-field";
+    field.setAttribute("aria-hidden", "true");
+
+    const score = document.createElement("div");
+    score.className = "bubble-score";
+    field.appendChild(score);
+
+    main.prepend(field);
+
+    const LETTERS = ["A", "B", "C", "D"];
+    const TONES = ["soft", "soft", "cyan", "cyan", "sun", "ink"];
+    const isSmall = () => window.innerWidth < 700;
+
+    let popped = 0;
+    let scoreTimer = 0;
+
+    function sizeField() {
+      const height = hero.offsetTop + hero.offsetHeight;
+      field.style.setProperty("--hero-h", `${height}px`);
+      field.style.setProperty("--rise", `${height + 160}px`);
+    }
+
+    function spawn(initial) {
+      const size = Math.round(26 + Math.random() * 56);
+      const duration = 16 + Math.random() * 16;
+
+      const bubble = document.createElement("span");
+      bubble.className = "bubble tone-" + TONES[Math.floor(Math.random() * TONES.length)];
+      bubble.style.cssText =
+        `--size:${size}px;` +
+        `--left:${(Math.random() * 94).toFixed(1)}%;` +
+        `--dur:${duration.toFixed(1)}s;` +
+        `--delay:${initial ? (-Math.random() * duration).toFixed(1) : 0}s;` +
+        `--sway:${Math.round(Math.random() * 90 - 45)}px;`;
+
+      const body = document.createElement("i");
+      body.className = "bubble-body";
+      if (size >= 44) body.textContent = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+
+      bubble.appendChild(body);
+      field.appendChild(bubble);
+    }
+
+    function pop(bubble) {
+      if (bubble.classList.contains("is-popped")) return;
+      bubble.classList.add("is-popped");
+
+      popped += 1;
+      score.textContent = popped === 1 ? "1 bubble popped" : `${popped} bubbles popped`;
+      score.classList.add("show");
+      clearTimeout(scoreTimer);
+      scoreTimer = setTimeout(() => score.classList.remove("show"), 2200);
+
+      setTimeout(() => {
+        bubble.remove();
+        spawn(false);
+      }, 340);
+    }
+
+    /* Pop bubbles near the pointer. Listening on the document (instead of on each
+       bubble) means bubbles can sit behind the hero text and still be popped. */
+    function popNear(x, y, extra) {
+      const rect = field.getBoundingClientRect();
+      if (y < rect.top || y > rect.bottom) return;
+
+      field.querySelectorAll(".bubble:not(.is-popped)").forEach((bubble) => {
+        const r = bubble.getBoundingClientRect();
+        const radius = r.width / 2 + extra;
+        const dx = x - (r.left + r.width / 2);
+        const dy = y - (r.top + r.height / 2);
+        if (dx * dx + dy * dy <= radius * radius) pop(bubble);
+      });
+    }
+
+    let moveQueued = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    document.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (moveQueued) return;
+      moveQueued = true;
+      requestAnimationFrame(() => { moveQueued = false; popNear(lastX, lastY, 4); });
+    }, { passive: true });
+
+    document.addEventListener("pointerdown", (event) => {
+      popNear(event.clientX, event.clientY, 26);
+    }, { passive: true });
+
+    /* Only animate while the hero is on screen */
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        field.classList.toggle("is-paused", !entry.isIntersecting);
+      }).observe(hero);
+    }
+
+    sizeField();
+    window.addEventListener("resize", sizeField);
+    window.addEventListener("load", sizeField);
+
+    const count = isSmall() ? 9 : 16;
+    for (let i = 0; i < count; i++) spawn(true);
+  }
+
+  /* ==========================================
+     2. "INSIDE EXAMPLUG" SLIDER
+  ========================================== */
+
+  const SLIDES = [
+    {
+      tone: "cyan",
+      label: "Practise",
+      title: "A real CBT experience",
+      text: "Timed questions, a question navigator and mark-for-review, just like exam day.",
+      points: ["A countdown timer that submits for you", "Jump to any question in one tap", "Mark tricky ones to come back to"],
+      visual: `
+        <div class="mock mock-cbt" aria-hidden="true">
+          <div class="mock-top"><b>Question 7 of 30</b><span class="mock-timer">24:18</span></div>
+          <div class="mock-bar"><span style="width:23%"></span></div>
+          <p class="mock-q">Simplify (3x² − 12) ÷ (x − 2)</p>
+          <div class="mock-opt"><i>A</i><span>3x − 6</span></div>
+          <div class="mock-opt on"><i>B</i><span>3x + 6</span></div>
+          <div class="mock-opt"><i>C</i><span>3x² + 6</span></div>
+          <div class="mock-opt"><i>D</i><span>x + 6</span></div>
+        </div>`
+    },
+    {
+      tone: "sun",
+      label: "Calculate",
+      title: "A calculator for every paper",
+      text: "JAMB gets a basic calculator. WAEC and NECO get a scientific one. It opens by itself when your exam starts.",
+      points: ["Drag it anywhere on desktop", "A bottom sheet on your phone", "Memory, trig, powers and more"],
+      visual: `
+        <div class="mock mock-calc" aria-hidden="true">
+          <div class="mock-chips"><span>JAMB · basic</span><span>WAEC / NECO · scientific</span></div>
+          <div class="calc-screen-mock"><small>√(144) + 3²</small><strong>21</strong></div>
+          <div class="calc-keys-mock">
+            <i>7</i><i>8</i><i>9</i><i class="op">÷</i>
+            <i>4</i><i>5</i><i>6</i><i class="op">×</i>
+            <i>1</i><i>2</i><i>3</i><i class="op">−</i>
+            <i>0</i><i>.</i><i class="eq">=</i><i class="op">+</i>
+          </div>
+        </div>`
+    },
+    {
+      tone: "mint",
+      label: "Stay on track",
+      title: "Your daily study toolkit",
+      text: "Count down to exam day, focus in 25-minute bursts and plan what you will study today.",
+      points: ["An exam countdown you set yourself", "A focus timer with a break built in", "A daily plan and day streak"],
+      visual: `
+        <div class="mock mock-tools" aria-hidden="true">
+          <div class="tools-row">
+            <div class="tools-days"><strong>42</strong><span>days to JAMB</span></div>
+            <div class="tools-ring"><span>18:20</span></div>
+          </div>
+          <ul class="tools-plan">
+            <li class="done"><i></i>Maths: 20 past questions</li>
+            <li><i></i>English comprehension</li>
+            <li><i></i>Biology: cell division</li>
+          </ul>
+        </div>`
+    },
+    {
+      tone: "lilac",
+      label: "Improve",
+      title: "Results you can learn from",
+      text: "Submit and see your score straight away, then review every answer you chose.",
+      points: ["Your percentage score at once", "Correct, wrong and answered counts", "Review your answers one by one"],
+      visual: `
+        <div class="mock mock-result" aria-hidden="true">
+          <div class="result-stamp"><strong>78%</strong><span>score</span></div>
+          <div class="result-rows">
+            <p><span>Correct answers</span><b>23</b></p>
+            <p><span>Wrong answers</span><b>7</b></p>
+            <p><span>Answered</span><b>30</b></p>
+          </div>
+          <div class="result-review"><i>B</i> Question 7: 3x + 6</div>
+        </div>`
+    }
+  ];
+
+  function initTour() {
+    const strip = document.querySelector(".exam-strip");
+    const main = document.getElementById("main-content");
+    if (!main || document.getElementById("tour")) return;
+
+    /* ---------- build the section ---------- */
+    const section = document.createElement("section");
+    section.className = "tour";
+    section.id = "tour";
+    section.setAttribute("aria-roledescription", "carousel");
+    section.setAttribute("aria-label", "Inside ExamPlug");
+
+    const slidesHtml = SLIDES.map((s, i) => `
+      <article class="tour-slide" id="tourSlide${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${SLIDES.length}">
+        <div class="tour-card tone-${s.tone}">
+          <div class="tour-copy">
+            <span class="tour-tag">${s.label}</span>
+            <h3>${s.title}</h3>
+            <p>${s.text}</p>
+            <ul>${s.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+            <a class="btn btn-primary" href="register.html">Start preparing <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="tour-visual">${s.visual}</div>
+        </div>
+      </article>`).join("");
+
+    const dotsHtml = SLIDES.map((s, i) =>
+      `<button type="button" class="tour-dot" data-index="${i}" aria-label="Go to slide ${i + 1}: ${s.title}">${"ABCD"[i] || i + 1}</button>`
+    ).join("");
+
+    section.innerHTML = `
+      <div class="tour-head">
+        <span class="eyebrow"><span class="status-dot" aria-hidden="true"></span>See it in action</span>
+        <h2>Inside <span>ExamPlug</span></h2>
+        <p>A quick look at what you get when you start preparing.</p>
+      </div>
+
+      <div class="tour-stage" id="tourStage">
+        <div class="tour-track" id="tourTrack" aria-live="off">${slidesHtml}</div>
+      </div>
+
+      <div class="tour-progress" aria-hidden="true"><span id="tourFill"></span></div>
+
+      <div class="tour-controls">
+        <div class="tour-dots" role="group" aria-label="Choose a slide">${dotsHtml}</div>
+        <div class="tour-buttons">
+          <button type="button" class="tour-btn" id="tourPrev" aria-label="Previous slide">←</button>
+          <button type="button" class="tour-btn" id="tourNext" aria-label="Next slide">→</button>
+          <button type="button" class="tour-btn tour-play" id="tourPlay" aria-label="Pause slideshow">Pause</button>
+        </div>
+      </div>`;
+
+    if (strip) strip.insertAdjacentElement("afterend", section);
+    else main.appendChild(section);
+
+    /* nav link */
+    const navLinks = document.querySelector(".nav-links");
+    if (navLinks && !navLinks.querySelector('a[href="#tour"]')) {
+      const link = document.createElement("a");
+      link.href = "#tour";
+      link.textContent = "Preview";
+      const after = navLinks.querySelector('a[href="#exams"]');
+      if (after) after.insertAdjacentElement("afterend", link);
+      else navLinks.appendChild(link);
+    }
+
+    /* ---------- behaviour ---------- */
+    const stage = section.querySelector("#tourStage");
+    const track = section.querySelector("#tourTrack");
+    const slides = [...section.querySelectorAll(".tour-slide")];
+    const dots = [...section.querySelectorAll(".tour-dot")];
+    const fill = section.querySelector("#tourFill");
+    const playBtn = section.querySelector("#tourPlay");
+
+    const DURATION = 7000;
+    let index = 0;
+    let playing = !reduceMotion;
+    let hovering = false;
+    let focused = false;
+    let visible = false;
+    let elapsed = 0;
+    let last = 0;
+    let raf = 0;
+
+    function show(next) {
+      index = (next + slides.length) % slides.length;
+      track.style.transform = `translateX(${-index * 100}%)`;
+
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.setAttribute("aria-hidden", String(!active));
+        slide.inert = !active;
+      });
+
+      dots.forEach((dot, i) => {
+        if (i === index) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+
+      elapsed = 0;
+      fill.style.width = "0%";
+    }
+
+    function running() {
+      return playing && !hovering && !focused && visible && !document.hidden;
+    }
+
+    function frame(time) {
+      raf = 0;
+      if (!running()) { last = 0; return; }
+
+      if (!last) last = time;
+      elapsed += time - last;
+      last = time;
+
+      fill.style.width = `${Math.min(100, (elapsed / DURATION) * 100)}%`;
+      if (elapsed >= DURATION) show(index + 1);
+
+      raf = requestAnimationFrame(frame);
+    }
+
+    function ensureLoop() {
+      if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); }
+    }
+
+    function setPlaying(value) {
+      playing = value;
+      playBtn.textContent = playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-label", playing ? "Pause slideshow" : "Play slideshow");
+      /* announce slide changes only when the slideshow is not moving by itself */
+      track.setAttribute("aria-live", playing ? "off" : "polite");
+      ensureLoop();
+    }
+
+    section.querySelector("#tourPrev").addEventListener("click", () => show(index - 1));
+    section.querySelector("#tourNext").addEventListener("click", () => show(index + 1));
+    playBtn.addEventListener("click", () => setPlaying(!playing));
+    dots.forEach((dot) => dot.addEventListener("click", () => show(Number(dot.dataset.index))));
+
+    section.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") { show(index + 1); event.preventDefault(); }
+      if (event.key === "ArrowLeft") { show(index - 1); event.preventDefault(); }
+    });
+
+    stage.addEventListener("mouseenter", () => { hovering = true; });
+    stage.addEventListener("mouseleave", () => { hovering = false; ensureLoop(); });
+    /* Only KEYBOARD focus pauses the slideshow. After a mouse click on a dot or arrow
+       the button keeps focus, and that must not freeze autoplay. */
+    section.addEventListener("focusin", (event) => {
+      focused = event.target.matches(":focus-visible");
+      if (!focused) ensureLoop();
+    });
+    section.addEventListener("focusout", (event) => {
+      if (!section.contains(event.relatedTarget)) { focused = false; ensureLoop(); }
+    });
+
+    /* swipe */
+    let startX = null;
+    stage.addEventListener("pointerdown", (event) => { startX = event.clientX; });
+    stage.addEventListener("pointerup", (event) => {
+      if (startX === null) return;
+      const dx = event.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 48) show(index + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener("pointercancel", () => { startX = null; });
+
+    document.addEventListener("visibilitychange", ensureLoop);
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        ensureLoop();
+      }, { threshold: 0.35 }).observe(section);
+    } else {
+      visible = true;
+    }
+
+    show(0);
+    setPlaying(playing);
+  }
+
+  /* ---------- start ---------- */
+
+  function init() {
+    initBubbles();
+    initTour();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+
+</body>
+</html>
