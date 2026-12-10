@@ -245,4 +245,32 @@
       }
     });
   }
+
+
+  // ------------------------------------------
+  // PASSWORD VISIBILITY
+  // ------------------------------------------
+
+  document.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
+    toggle.addEventListener("click", () => {
+      const inputId = toggle.dataset.passwordToggle;
+      const input = document.getElementById(inputId);
+
+      if (!input) return;
+
+      const isHidden = input.type === "password";
+
+      input.type = isHidden ? "text" : "password";
+
+      toggle.setAttribute("aria-pressed", String(isHidden));
+      toggle.setAttribute(
+        "aria-label",
+        isHidden ? "Hide password" : "Show password"
+      );
+
+      toggle.innerHTML = isHidden ? "&#128065;" : "&#128065;";
+    });
+  });
+
+
 })();
