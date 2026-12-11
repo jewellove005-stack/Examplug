@@ -235,7 +235,7 @@
         if (profile.role === "admin") {
           window.location.href = "Pages/admin-dashboard.html";
         } else {
-          window.location.href = "Pages/student-dashboard.html";
+          window.location.href = "Pages/Student-dashboard.html";
         }
       } catch (error) {
         console.error("ExamPlug login error:", error);

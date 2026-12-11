@@ -211,6 +211,20 @@
 
         <form id="examSetupForm" class="setup-form">
 
+          <!-- EXAM MODE -->
+          <div class="setup-field">
+
+            <label for="examModeSelect">
+              Exam mode
+            </label>
+
+            <select id="examModeSelect">
+              <option value="single">Single Subject</option>
+              <option value="jamb-combo">JAMB 4-Subject Combo</option>
+            </select>
+
+          </div>
+
           <!-- SUBJECT -->
           <div class="setup-field">
 
@@ -222,6 +236,22 @@
               <option value="">Loading subjects...</option>
             </select>
 
+            <button type="button" id="addSubjectBtn">
+              Add multiple subjects
+            </button>
+
+          </div>
+
+          <!-- COMBO/DYNAMIC SUBJECT SELECTORS USED BY CBT.JS -->
+          <div id="comboSubjectsField" class="setup-field" hidden>
+            <label for="comboSubject1">JAMB subject 1</label>
+            <select id="comboSubject1"></select>
+            <label for="comboSubject2">JAMB subject 2</label>
+            <select id="comboSubject2"></select>
+            <label for="comboSubject3">JAMB subject 3</label>
+            <select id="comboSubject3"></select>
+            <label for="comboSubject4">JAMB subject 4</label>
+            <select id="comboSubject4"></select>
           </div>
 
           <!-- EXAM TYPE -->
@@ -416,10 +446,16 @@
 
             </div>
 
-            <p
-              id="questionText"
-              class="question-text"
-            ></p>
+         <p
+  id="questionSubject"
+  class="question-subject"
+  hidden
+></p>
+
+<p
+  id="questionText"
+  class="question-text"
+></p>
 
             <!-- QUESTION IMAGE -->
             <div
@@ -722,6 +758,53 @@
 
   <!-- CALCULATOR (new): must load after cbt.js -->
   <script src="../js/calculator.js"></script>
+
+  <script>
+    (() => {
+      const subjectSelect = document.getElementById('subjectSelect');
+      const examModeSelect = document.getElementById('examModeSelect');
+      const subjectField = subjectSelect.closest('.setup-field');
+      const comboSubjectsField = document.getElementById('comboSubjectsField');
+      const comboSelects = Array.from({ length: 4 }, (_, index) =>
+        document.getElementById(`comboSubject${index + 1}`)
+      );
+      const addSubjectBtn = document.getElementById('addSubjectBtn');
+
+      function syncSubjectOptions() {
+        comboSelects.forEach((select) => {
+          const selectedValue = select.value;
+          select.replaceChildren(...Array.from(subjectSelect.options, (option) => option.cloneNode(true)));
+          select.value = selectedValue;
+        });
+      }
+
+      function updateSubjectMode() {
+        const isCombo = examModeSelect.value === 'jamb-combo';
+        comboSubjectsField.hidden = !isCombo;
+        subjectField.hidden = isCombo;
+        subjectSelect.required = !isCombo;
+        comboSelects.forEach((select) => {
+          select.required = isCombo;
+        });
+        addSubjectBtn.hidden = isCombo;
+      }
+
+      addSubjectBtn.addEventListener('click', () => {
+        examModeSelect.value = 'jamb-combo';
+        updateSubjectMode();
+        comboSelects[0].focus();
+      });
+
+      examModeSelect.addEventListener('change', updateSubjectMode);
+      comboSelects[0].addEventListener('change', () => {
+        subjectSelect.value = comboSelects[0].value;
+      });
+
+      new MutationObserver(syncSubjectOptions).observe(subjectSelect, { childList: true, subtree: true });
+      syncSubjectOptions();
+      updateSubjectMode();
+    })();
+  </script>
 
 </body>
 </html>

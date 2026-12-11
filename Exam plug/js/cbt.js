@@ -25,6 +25,10 @@ let selectedExamType = "";
 let selectedDuration = 0;
 let selectedYear = "";
 
+let selectedExamMode = "single";
+let selectedSubjectIds = [];
+let availableSubjects = [];
+
 let currentAttemptId = null;
 let finalResult = null;
 
@@ -161,6 +165,8 @@ async function loadSubjects() {
     .filter((subject) => subject.id && subject.name)
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  availableSubjects = subjects;
+
   if (subjects.length === 0) {
     showSetupError(
       "The subject list could not be read. Please check the subjects table."
@@ -187,19 +193,112 @@ async function loadSubjects() {
     subjectSelect.appendChild(option);
   });
 
+// Populate the four JAMB Combo subject selectors
+const comboSelectIds = [
+  "comboSubject1",
+  "comboSubject2",
+  "comboSubject3",
+  "comboSubject4"
+];
+
+comboSelectIds.forEach((selectId, index) => {
+  const comboSelect = $(selectId);
+
+  if (!comboSelect) return;
+
+  comboSelect.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = `Select subject ${index + 1}`;
+
+  comboSelect.appendChild(placeholder);
+
+  subjects.forEach((subject) => {
+    const option = document.createElement("option");
+
+    option.value = subject.id;
+    option.textContent = subject.name;
+    option.dataset.subjectName = subject.name;
+
+    comboSelect.appendChild(option);
+  });
+});
+
   hideSetupError();
+}
+
+function renderExamSubjectSelectors() {
+  const examType = normalizeName($("examTypeSelect")?.value || "");
+  const subjectField = $("subjectSelect")?.closest(".setup-field");
+  const comboField = $("comboSubjectsField");
+  const selectorTypes = ["jamb", "waec", "neco"];
+  const count = examType === "jamb" ? 4 : 1;
+  const usesDynamicSelectors = selectorTypes.includes(examType);
+
+  if (subjectField) subjectField.hidden = usesDynamicSelectors;
+  if (comboField) comboField.hidden = !usesDynamicSelectors;
+
+  ["comboSubject1", "comboSubject2", "comboSubject3", "comboSubject4"]
+    .forEach((id) => {
+      const legacySelect = $(id);
+      if (legacySelect) legacySelect.hidden = true;
+    });
+
+  if (!comboField || !usesDynamicSelectors) return;
+
+  let wrapper = $("examSubjectSelectors");
+  if (!wrapper) {
+    wrapper = document.createElement("div");
+    wrapper.id = "examSubjectSelectors";
+    wrapper.className = "exam-subject-selectors";
+    comboField.appendChild(wrapper);
+  }
+
+  wrapper.replaceChildren();
+
+  for (let index = 0; index < count; index++) {
+    const label = document.createElement("label");
+    label.className = "setup-field";
+    label.htmlFor = `examSubject${index + 1}`;
+    label.textContent = examType === "jamb"
+      ? `JAMB subject ${index + 1}`
+      : `${examType.toUpperCase()} subject`;
+
+    const select = document.createElement("select");
+    select.id = `examSubject${index + 1}`;
+    select.required = true;
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Choose a subject";
+    select.appendChild(placeholder);
+
+    availableSubjects.forEach((subject) => {
+      const option = document.createElement("option");
+      option.value = subject.id;
+      option.textContent = subject.name;
+      option.dataset.subjectName = subject.name;
+      select.appendChild(option);
+    });
+
+    select.addEventListener("change", updateYearSelector);
+    label.appendChild(select);
+    wrapper.appendChild(label);
+  }
 }
 
 /* ==========================================
    EXAM YEAR SELECTOR
 ========================================== */
-
 function updateYearSelector() {
   const yearField = $("yearField");
   const yearSelect = $("yearSelect");
   const setupNote = $("setupNote");
   const examType = $("examTypeSelect").value;
+  const examMode = $("examModeSelect")?.value || "single";
   const subject = $("subjectSelect").value;
+  const examTypeName = normalizeName(examType);
 
   if (!yearField || !yearSelect) return;
 
@@ -211,7 +310,48 @@ function updateYearSelector() {
 
   yearSelect.appendChild(placeholder);
 
-  if (!subject || !examType) {
+  const isCombo = examMode === "jamb-combo" || examTypeName === "jamb";
+
+  if (isCombo) {
+    const comboSelectIds = examTypeName === "jamb"
+      ? ["examSubject1", "examSubject2", "examSubject3", "examSubject4"]
+      : ["comboSubject1", "comboSubject2", "comboSubject3", "comboSubject4"];
+
+    const selectedSubjects = comboSelectIds
+      .map((id) => $(id)?.value)
+      .filter(Boolean);
+
+    const allFourSelected = selectedSubjects.length === 4;
+
+    const uniqueSubjects =
+      new Set(selectedSubjects).size === 4;
+
+    if (
+      examTypeName !== "jamb" ||
+      !allFourSelected ||
+      !uniqueSubjects
+    ) {
+      yearField.hidden = true;
+      yearSelect.required = false;
+
+      if (setupNote) {
+        setupNote.textContent =
+          normalizeName(examType) !== "jamb"
+            ? "JAMB Combo Mode is only available for JAMB."
+            : "Choose four different subjects to continue.";
+      }
+
+      return;
+    }
+  } else if (["waec", "neco"].includes(examTypeName)) {
+    const selected = $("examSubject1")?.value;
+    if (!selected) {
+      yearField.hidden = true;
+      yearSelect.required = false;
+      if (setupNote) setupNote.textContent = `Choose a ${examType.toUpperCase()} subject to continue.`;
+      return;
+    }
+  } else if (!subject || !examType) {
     yearField.hidden = true;
     yearSelect.required = false;
 
@@ -236,8 +376,11 @@ function updateYearSelector() {
   });
 
   if (setupNote) {
-    setupNote.textContent =
-      `${examType} ${subject}: select an examination year.`;
+    setupNote.textContent = isCombo
+      ? "JAMB: choose four different subjects and an examination year."
+      : ["waec", "neco"].includes(examTypeName)
+        ? `${examType}: select an examination year.`
+        : `${examType} ${subject}: select an examination year.`;
   }
 }
 
@@ -245,10 +388,14 @@ function updateYearSelector() {
    EXAM SETUP
 ========================================== */
 
+
 function handleExamSetup(event) {
   event.preventDefault();
 
   hideSetupError();
+
+  const examMode =
+    $("examModeSelect")?.value || "single";
 
   const subjectSelect = $("subjectSelect");
   const examType = $("examTypeSelect").value;
@@ -256,27 +403,15 @@ function handleExamSetup(event) {
   const duration = Number(durationValue);
   const year = $("yearSelect").value;
 
-  const selectedOption =
-    subjectSelect.options[subjectSelect.selectedIndex];
-
-  const subjectId =
-    selectedOption?.dataset?.subjectId || "";
-
-  if (!subjectSelect.value || !subjectId) {
-    showSetupError("Please select a valid subject.");
-    return;
-  }
-
-  if (!examType) {
-    showSetupError("Please select an examination type.");
-    return;
-  }
-
-  if (!["JAMB", "WAEC", "NECO", "PRACTICE"].includes(examType)) {
+  // Validate examination type
+  if (
+    !["JAMB", "WAEC", "NECO", "PRACTICE"].includes(examType)
+  ) {
     showSetupError("Please select a valid examination type.");
     return;
   }
 
+  // Validate duration
   if (
     durationValue === "" ||
     !Number.isInteger(duration) ||
@@ -289,10 +424,98 @@ function handleExamSetup(event) {
     return;
   }
 
+  // Validate examination year
   if (!year || !EXAM_YEARS.includes(Number(year))) {
     showSetupError("Please select a valid examination year.");
     return;
   }
+
+  const examTypeName = normalizeName(examType);
+
+  // JAMB requires four distinct subjects and uses the existing combo RPC.
+  if (examTypeName === "jamb" || examMode === "jamb-combo") {
+    if (examType !== "JAMB") {
+      showSetupError(
+        "JAMB Combo Mode is only available for JAMB."
+      );
+      return;
+    }
+
+    const comboSelectIds = examTypeName === "jamb"
+      ? ["examSubject1", "examSubject2", "examSubject3", "examSubject4"]
+      : ["comboSubject1", "comboSubject2", "comboSubject3", "comboSubject4"];
+
+    const comboOptions = comboSelectIds.map(
+      (id) => $(id)?.selectedOptions[0]
+    );
+
+    const subjectIds = comboOptions.map(
+      (option) => option?.value || ""
+    );
+
+    if (subjectIds.some((id) => !id)) {
+      showSetupError(
+        "Please select all four subjects."
+      );
+      return;
+    }
+
+    if (new Set(subjectIds).size !== 4) {
+      showSetupError(
+        "Please select four different subjects."
+      );
+      return;
+    }
+
+    selectedExamMode = "jamb-combo";
+    selectedSubjectIds = subjectIds;
+
+    selectedSubject = "4-Subject Combo";
+    selectedSubjectId = "";
+    selectedExamType = examType;
+    selectedDuration = 120;
+    selectedYear = year;
+
+    startExam();
+    return;
+  }
+
+  // WAEC and NECO each require one dynamically selected subject.
+  if (["waec", "neco"].includes(examTypeName)) {
+    const selectedOption = $("examSubject1")?.selectedOptions[0];
+    const subjectId = selectedOption?.value || "";
+    const subjectName = selectedOption?.dataset?.subjectName || "";
+
+    if (!subjectId || !subjectName) {
+      showSetupError(`Please select one ${examType} subject.`);
+      return;
+    }
+
+    selectedExamMode = "single";
+    selectedSubjectIds = [];
+    selectedSubject = subjectName;
+    selectedSubjectId = subjectId;
+    selectedExamType = examType;
+    selectedDuration = duration;
+    selectedYear = year;
+    startExam();
+    return;
+  }
+
+  // SINGLE SUBJECT MODE (practice/custom examination)
+  const selectedOption =
+    subjectSelect.options[subjectSelect.selectedIndex];
+
+  const subjectId =
+    selectedOption?.dataset?.subjectId || "";
+
+  if (!subjectSelect.value || !subjectId) {
+    showSetupError("Please select a valid subject.");
+    return;
+  }
+
+  selectedExamMode = "single";
+  selectedSubjectIds = [];
 
   selectedSubject = subjectSelect.value;
   selectedSubjectId = subjectId;
@@ -363,6 +586,7 @@ function normalizeOptions(rawOptions) {
   return normalized;
 }
 
+
 function normalizeQuestion(row, index) {
   if (!row || typeof row !== "object") {
     throw new Error(
@@ -387,7 +611,72 @@ function normalizeQuestion(row, index) {
     text: String(questionText),
     options: normalizeOptions(row.options),
     topic: String(row.topic ?? ""),
-    source: String(row.source ?? "")
+    source: String(row.source ?? ""),
+    subjectId: row.subject_id
+      ? String(row.subject_id)
+      : "",
+    subjectName: String(row.subject_name ?? "")
+  };
+}
+
+
+
+async function loadJambComboQuestions(subjectIds, year) {
+  const { data, error } = await supabaseClient.rpc(
+    "examplug_start_jamb_combo",
+    {
+      p_subject_ids: subjectIds,
+      p_exam_year: Number(year)
+    }
+  );
+
+  if (error) throw error;
+
+  if (!Array.isArray(data) || data.length === 0) {
+    throw new Error(
+      "JAMB Combo could not load the examination questions."
+    );
+  }
+
+  const attemptId = data[0].attempt_id;
+
+  if (
+    !attemptId ||
+    data.some((row) => row.attempt_id !== attemptId)
+  ) {
+    throw new Error(
+      "The combined examination session is invalid."
+    );
+  }
+
+  const loadedQuestions = data.map(
+    (row, index) => normalizeQuestion(row, index)
+  );
+
+  if (
+    loadedQuestions.some(
+      (question) =>
+        !question.subjectId || !question.subjectName
+    )
+  ) {
+    throw new Error(
+      "Some questions are missing their subject information."
+    );
+  }
+
+  const englishQuestionCount = loadedQuestions.filter(
+    (question) => normalizeName(question.subjectName) === "english"
+  ).length;
+
+  if (englishQuestionCount !== 40) {
+    throw new Error(
+      `JAMB English must contain exactly 40 questions. ${englishQuestionCount} English questions were returned.`
+    );
+  }
+
+  return {
+    attemptId,
+    questions: loadedQuestions
   };
 }
 
@@ -458,18 +747,53 @@ async function startExam() {
 
   isLoading = true;
 
-  const startButton = $("examSetupForm")
-    .querySelector('button[type="submit"]');
+  const startButton = $("examSetupForm")?.querySelector('button[type="submit"]');
 
-  startButton.disabled = true;
-  startButton.textContent = "Loading questions...";
+  if (startButton) {
+    startButton.disabled = true;
+    startButton.textContent = "Loading...";
+  }
+
+  let result;
+  let comboSubjectNames = [];
 
   try {
-    const result = await loadQuestionBank(
-      selectedSubjectId,
-      selectedExamType,
-      selectedYear
-    );
+    if (selectedExamMode === "jamb-combo") {
+      const comboSelectIds = [
+        "examSubject1",
+        "examSubject2",
+        "examSubject3",
+        "examSubject4"
+      ].filter((id) => $(id));
+
+      if (comboSelectIds.length === 0) {
+        const legacyIds = [
+          "comboSubject1",
+          "comboSubject2",
+          "comboSubject3",
+          "comboSubject4"
+        ];
+
+        comboSubjectNames = legacyIds.map(
+          (id) => $(id)?.selectedOptions[0]?.textContent || ""
+        ).filter(Boolean);
+      } else {
+        comboSubjectNames = comboSelectIds.map(
+          (id) => $(id)?.selectedOptions[0]?.textContent || ""
+        ).filter(Boolean);
+      }
+
+      result = await loadJambComboQuestions(
+        selectedSubjectIds,
+        selectedYear
+      );
+    } else {
+      result = await loadQuestionBank(
+        selectedSubjectId,
+        selectedExamType,
+        selectedYear
+      );
+    }
 
     currentAttemptId = result.attemptId;
     questions = result.questions;
@@ -488,10 +812,14 @@ async function startExam() {
     $("examInterface").hidden = false;
 
     $("examTitle").textContent =
-      `${selectedExamType} ${selectedSubject} CBT`;
+      selectedExamMode === "jamb-combo"
+        ? "JAMB 4-Subject Combo CBT"
+        : `${selectedExamType} ${selectedSubject} CBT`;
 
     $("selectedSubjectLabel").textContent =
-      `Subject: ${selectedSubject}`;
+      selectedExamMode === "jamb-combo"
+        ? `Subjects: ${comboSubjectNames.join(", ")}`
+        : `Subject: ${selectedSubject}`;
 
     $("selectedExamTypeLabel").textContent =
       `Exam: ${selectedExamType}`;
@@ -507,19 +835,19 @@ async function startExam() {
     updateSummary();
     updateTimerDisplay();
     startTimer();
-
   } catch (error) {
     console.error("ExamPlug CBT start error:", error);
-
     showSetupError(getFriendlyError(error));
-
   } finally {
     isLoading = false;
 
-    startButton.disabled = false;
-    startButton.textContent = "Start Exam";
+    if (startButton) {
+      startButton.disabled = false;
+      startButton.textContent = "Start Exam";
+    }
   }
 }
+
 
 /* ==========================================
    QUESTION IMAGE DISPLAY
@@ -568,6 +896,16 @@ function renderQuestion() {
     `${currentIndex + 1} of ${questions.length}`;
 
   $("questionText").textContent = question.text;
+
+  const questionSubject = $("questionSubject");
+
+if (questionSubject) {
+  questionSubject.textContent =
+    question.subjectName || "";
+
+  questionSubject.hidden =
+    selectedExamMode !== "jamb-combo";
+}
 
   renderQuestionImage(question);
 
@@ -846,6 +1184,7 @@ async function submitExam(autoSubmitted = false) {
     displayResult(result, autoSubmitted);
 
   } catch (error) {
+
     console.error("ExamPlug submission error:", error);
 
     isSubmitting = false;
@@ -958,6 +1297,19 @@ function showCorrections() {
 
     card.className = "review-question";
 
+    // Display subject name in JAMB Combo Mode
+    if (
+      selectedExamMode === "jamb-combo" &&
+      question.subjectName
+    ) {
+      const subjectLabel = document.createElement("p");
+
+      subjectLabel.className = "question-subject";
+      subjectLabel.textContent = question.subjectName;
+
+      card.appendChild(subjectLabel);
+    }
+
     const heading = document.createElement("h3");
 
     heading.textContent =
@@ -980,9 +1332,6 @@ function showCorrections() {
   $("reviewOverlay").hidden = false;
 }
 
-function closeCorrections() {
-  $("reviewOverlay").hidden = true;
-}
 
 /* ==========================================
    EXIT EXAM
@@ -1031,10 +1380,41 @@ async function initExam() {
     handleExamSetup
   );
 
+const examModeSelect = $("examModeSelect");
+const comboSubjectsField = $("comboSubjectsField");
+const subjectField = $("subjectSelect")?.closest(".setup-field");
+
+examModeSelect?.addEventListener("change", () => {
+  const isCombo = examModeSelect.value === "jamb-combo";
+
+console.log("Selected mode:", examModeSelect.value);
+console.log("Combo container:", comboSubjectsField);
+console.log("Combo mode active:", isCombo);
+
+  if (comboSubjectsField) {
+    comboSubjectsField.hidden = !isCombo;
+  }
+
+  if (subjectField) {
+    subjectField.hidden = isCombo;
+  }
+
+  updateYearSelector();
+});
+
   $("subjectSelect").addEventListener(
     "change",
     updateYearSelector
   );
+
+  [
+  "comboSubject1",
+  "comboSubject2",
+  "comboSubject3",
+  "comboSubject4"
+].forEach((id) => {
+  $(id)?.addEventListener("change", updateYearSelector);
+});
 
   $("examTypeSelect").addEventListener(
     "change",
