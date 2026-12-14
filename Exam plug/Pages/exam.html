@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../CSS/style.css">
   <link rel="stylesheet" href="../CSS/responsive.css">
   <link rel="stylesheet" href="../CSS/cbt.css">
-  <!-- CALCULATOR (new): keep this after cbt.css -->
+  <!-- CALCULATOR: keep this after cbt.css -->
   <link rel="stylesheet" href="../CSS/calculator.css">
 
   <style>
@@ -66,10 +66,37 @@
       font: inherit;
     }
 
+    .setup-field input[readonly] {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
     .setup-field select:focus,
     .setup-field input:focus {
       outline: 2px solid #123b5d;
       outline-offset: 1px;
+    }
+
+    /* Holds the JAMB (4) / WAEC (1) / NECO (1) subject dropdowns built by cbt.js */
+    .exam-subject-selectors {
+      display: grid;
+      gap: 18px;
+    }
+
+    #addSubjectBtn {
+      justify-self: start;
+      padding: 8px 14px;
+      border: 1px solid #123b5d;
+      border-radius: 8px;
+      background: #fff;
+      color: #123b5d;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #addSubjectBtn:hover {
+      background: #eff6ff;
     }
 
     .setup-note {
@@ -209,57 +236,22 @@
           Choose your examination details before you begin.
         </p>
 
-        <form id="examSetupForm" class="setup-form">
+        <!-- novalidate: cbt.js validates everything and shows clear messages -->
+        <form id="examSetupForm" class="setup-form" novalidate>
 
           <!-- EXAM MODE -->
           <div class="setup-field">
-
-            <label for="examModeSelect">
-              Exam mode
-            </label>
+            <label for="examModeSelect">Exam mode</label>
 
             <select id="examModeSelect">
               <option value="single">Single Subject</option>
               <option value="jamb-combo">JAMB 4-Subject Combo</option>
             </select>
-
-          </div>
-
-          <!-- SUBJECT -->
-          <div class="setup-field">
-
-            <label for="subjectSelect">
-              Select subject
-            </label>
-
-            <select id="subjectSelect" required>
-              <option value="">Loading subjects...</option>
-            </select>
-
-            <button type="button" id="addSubjectBtn">
-              Add multiple subjects
-            </button>
-
-          </div>
-
-          <!-- COMBO/DYNAMIC SUBJECT SELECTORS USED BY CBT.JS -->
-          <div id="comboSubjectsField" class="setup-field" hidden>
-            <label for="comboSubject1">JAMB subject 1</label>
-            <select id="comboSubject1"></select>
-            <label for="comboSubject2">JAMB subject 2</label>
-            <select id="comboSubject2"></select>
-            <label for="comboSubject3">JAMB subject 3</label>
-            <select id="comboSubject3"></select>
-            <label for="comboSubject4">JAMB subject 4</label>
-            <select id="comboSubject4"></select>
           </div>
 
           <!-- EXAM TYPE -->
           <div class="setup-field">
-
-            <label for="examTypeSelect">
-              Examination type
-            </label>
+            <label for="examTypeSelect">Examination type</label>
 
             <select id="examTypeSelect" required>
               <option value="">Choose examination type</option>
@@ -268,28 +260,36 @@
               <option value="NECO">NECO</option>
               <option value="PRACTICE">Practice</option>
             </select>
-
           </div>
 
-          <!-- EXAM YEAR -->
-          <div class="setup-field" id="yearField" hidden>
+          <!-- SINGLE SUBJECT (used by Practice) -->
+          <div class="setup-field">
+            <label for="subjectSelect">Select subject</label>
 
-            <label for="yearSelect" id="yearLabel">
-              Select examination year
-            </label>
+            <select id="subjectSelect" required>
+              <option value="">Loading subjects...</option>
+            </select>
+
+            <button type="button" id="addSubjectBtn">
+              Add multiple subjects
+            </button>
+          </div>
+
+          <!-- JAMB (4 subjects), WAEC (1) and NECO (1): dropdowns are built by cbt.js -->
+          <div id="comboSubjectsField" class="exam-subject-selectors" hidden></div>
+
+          <!-- EXAM YEAR (shown by cbt.js once the subject choice is complete) -->
+          <div class="setup-field" id="yearField" hidden>
+            <label for="yearSelect" id="yearLabel">Select examination year</label>
 
             <select id="yearSelect">
               <option value="">Choose examination year</option>
             </select>
-
           </div>
 
           <!-- DURATION -->
           <div class="setup-field">
-
-            <label for="durationInput">
-              Exam duration (minutes)
-            </label>
+            <label for="durationInput">Exam duration (minutes)</label>
 
             <input
               type="number"
@@ -301,18 +301,12 @@
               required
             >
 
-            <small>
-              Enter a duration between 1 and 300 minutes.
-            </small>
-
+            <small>Enter a duration between 1 and 300 minutes. JAMB is fixed at 120 minutes.</small>
           </div>
 
           <!-- QUESTION COUNT -->
           <div class="setup-field">
-
-            <label for="questionCountDisplay">
-              Number of questions
-            </label>
+            <label for="questionCountDisplay">Number of questions</label>
 
             <input
               type="text"
@@ -320,26 +314,17 @@
               value="30 questions"
               readonly
             >
-
           </div>
 
           <!-- SETUP ERROR -->
-          <p
-            id="setupError"
-            class="setup-error"
-            role="alert"
-            hidden
-          ></p>
+          <p id="setupError" class="setup-error" role="alert" hidden></p>
 
           <!-- SETUP NOTE -->
           <div class="setup-note" id="setupNote">
-            Choose a subject and examination type to continue.
+            Choose an examination type to continue.
           </div>
 
-          <button
-            type="submit"
-            class="setup-start-btn"
-          >
+          <button type="submit" class="setup-start-btn">
             Start Exam
           </button>
 
@@ -357,33 +342,18 @@
 
         <div>
 
-          <h1 id="examTitle">
-            ExamPlug CBT
-          </h1>
+          <h1 id="examTitle">ExamPlug CBT</h1>
 
           <div class="exam-top-details">
-
-            <span id="selectedSubjectLabel">
-              Subject
-            </span>
-
-            <span id="selectedExamTypeLabel">
-              Exam type
-            </span>
-
-            <span id="selectedYearLabel">
-              Year
-            </span>
-
-            <span id="selectedDurationLabel">
-              Duration
-            </span>
-
+            <span id="selectedSubjectLabel">Subject</span>
+            <span id="selectedExamTypeLabel">Exam type</span>
+            <span id="selectedYearLabel">Year</span>
+            <span id="selectedDurationLabel">Duration</span>
           </div>
 
         </div>
 
-        <!-- CALCULATOR (new): wraps the switch and the existing timer -->
+        <!-- CALCULATOR: wraps the switch and the existing timer -->
         <div class="exam-header-tools">
 
           <label class="calc-switch" for="calcToggle">
@@ -404,13 +374,8 @@
           </label>
 
           <div class="exam-timer">
-
             <span>Time left</span>
-
-            <strong id="timer">
-              00:00
-            </strong>
-
+            <strong id="timer">00:00</strong>
           </div>
 
         </div>
@@ -426,87 +391,32 @@
           <div class="question-card">
 
             <div class="question-meta">
-
-              <span id="questionNumber">
-                Question 1
-              </span>
-
-              <span id="progressText">
-                1 of 30
-              </span>
-
+              <span id="questionNumber">Question 1</span>
+              <span id="progressText">1 of 30</span>
             </div>
 
             <div class="progress-track">
-
-              <div
-                id="progressFill"
-                class="progress-fill"
-              ></div>
-
+              <div id="progressFill" class="progress-fill"></div>
             </div>
 
-         <p
-  id="questionSubject"
-  class="question-subject"
-  hidden
-></p>
+            <p id="questionSubject" class="question-subject" hidden></p>
 
-<p
-  id="questionText"
-  class="question-text"
-></p>
+            <p id="questionText" class="question-text"></p>
 
             <!-- QUESTION IMAGE -->
-            <div
-              id="questionImageContainer"
-              class="question-image-container"
-              hidden
-            >
-
-              <img
-                id="questionImage"
-                class="question-image"
-                alt="Question diagram"
-              >
-
-              <p
-                id="questionImageCaption"
-                class="question-image-caption"
-              ></p>
-
+            <div id="questionImageContainer" class="question-image-container" hidden>
+              <img id="questionImage" class="question-image" alt="Question diagram">
+              <p id="questionImageCaption" class="question-image-caption"></p>
             </div>
 
             <!-- ANSWER OPTIONS -->
-            <div
-              id="optionsList"
-              class="options-list"
-            ></div>
+            <div id="optionsList" class="options-list"></div>
 
             <!-- QUESTION ACTIONS -->
             <div class="question-actions">
-
-              <button
-                type="button"
-                id="previousBtn"
-              >
-                Previous
-              </button>
-
-              <button
-                type="button"
-                id="reviewBtn"
-              >
-                Mark for review
-              </button>
-
-              <button
-                type="button"
-                id="nextBtn"
-              >
-                Next
-              </button>
-
+              <button type="button" id="previousBtn">Previous</button>
+              <button type="button" id="reviewBtn">Mark for review</button>
+              <button type="button" id="nextBtn">Next</button>
             </div>
 
           </div>
@@ -521,39 +431,17 @@
 
             <h2>Question Navigator</h2>
 
-            <p>
-              Select a question number to visit it.
-            </p>
+            <p>Select a question number to visit it.</p>
 
-            <div
-              id="questionGrid"
-              class="question-grid"
-            ></div>
+            <div id="questionGrid" class="question-grid"></div>
 
             <div class="exam-summary">
-
-              <p>
-                Answered:
-                <strong id="summaryAnswered">0</strong>
-              </p>
-
-              <p>
-                Unanswered:
-                <strong id="summaryUnanswered">30</strong>
-              </p>
-
-              <p>
-                For review:
-                <strong id="summaryReview">0</strong>
-              </p>
-
+              <p>Answered: <strong id="summaryAnswered">0</strong></p>
+              <p>Unanswered: <strong id="summaryUnanswered">30</strong></p>
+              <p>For review: <strong id="summaryReview">0</strong></p>
             </div>
 
-            <button
-              type="button"
-              id="submitBtn"
-              class="submit-exam-btn"
-            >
+            <button type="button" id="submitBtn" class="submit-exam-btn">
               Submit Exam
             </button>
 
@@ -565,17 +453,13 @@
 
 
       <div class="exam-footer">
-
-        <span id="answeredText">
-          0 answered
-        </span>
-
+        <span id="answeredText">0 answered</span>
       </div>
 
     </section>
 
 
-    <!-- CALCULATOR PANEL (new): the keys are built by js/calculator.js -->
+    <!-- CALCULATOR PANEL: the keys are built by js/calculator.js -->
     <section
       id="calcPanel"
       class="calc-panel calc-panel--sci"
@@ -610,36 +494,17 @@
 
 
     <!-- SUBMIT CONFIRMATION -->
-    <div
-      id="submitModal"
-      class="modal-overlay"
-      hidden
-    >
+    <div id="submitModal" class="modal-overlay" hidden>
 
       <div class="modal-card">
 
         <h2>Submit examination?</h2>
 
-        <p>
-          Are you sure you want to submit your answers?
-        </p>
+        <p>Are you sure you want to submit your answers?</p>
 
         <div class="modal-actions">
-
-          <button
-            type="button"
-            id="cancelSubmit"
-          >
-            Continue Exam
-          </button>
-
-          <button
-            type="button"
-            id="confirmSubmit"
-          >
-            Yes, Submit
-          </button>
-
+          <button type="button" id="cancelSubmit">Continue Exam</button>
+          <button type="button" id="confirmSubmit">Yes, Submit</button>
         </div>
 
       </div>
@@ -648,60 +513,27 @@
 
 
     <!-- RESULT -->
-    <div
-      id="resultOverlay"
-      class="result-overlay"
-      hidden
-    >
+    <div id="resultOverlay" class="result-overlay" hidden>
 
       <div class="result-card">
 
         <h2>Examination Completed</h2>
 
-        <p id="resultMessage">
-          Your result is ready.
-        </p>
+        <p id="resultMessage">Your result is ready.</p>
 
         <div class="result-score">
-
-          <strong id="finalScore">
-            0%
-          </strong>
-
+          <strong id="finalScore">0%</strong>
         </div>
 
         <div class="result-details">
-
-          <p>
-            Correct answers:
-            <strong id="correctCount">0</strong>
-          </p>
-
-          <p>
-            Wrong answers:
-            <strong id="wrongCount">0</strong>
-          </p>
-
-          <p>
-            Answered:
-            <strong id="finalAnswered">0</strong>
-          </p>
-
+          <p>Correct answers: <strong id="correctCount">0</strong></p>
+          <p>Wrong answers: <strong id="wrongCount">0</strong></p>
+          <p>Answered: <strong id="finalAnswered">0</strong></p>
         </div>
 
         <div class="result-actions">
-
-          <button
-            type="button"
-            id="reviewAnswersBtn"
-          >
-            Review my answers
-          </button>
-
-          <a href="student-dashboard.html">
-            Back to Dashboard
-          </a>
-
+          <button type="button" id="reviewAnswersBtn">Review my answers</button>
+          <a href="student-dashboard.html">Back to Dashboard</a>
         </div>
 
       </div>
@@ -710,34 +542,18 @@
 
 
     <!-- ANSWER REVIEW -->
-    <div
-      id="reviewOverlay"
-      class="review-overlay"
-      hidden
-    >
+    <div id="reviewOverlay" class="review-overlay" hidden>
 
       <div class="review-panel">
 
         <h2>Review Your Answers</h2>
 
-        <p>
-          Check the responses you selected during this examination.
-        </p>
+        <p>Check the responses you selected during this examination.</p>
 
-        <div
-          id="reviewAnswersList"
-          class="review-list"
-        ></div>
+        <div id="reviewAnswersList" class="review-list"></div>
 
         <div class="review-actions">
-
-          <button
-            type="button"
-            id="closeReviewBtn"
-          >
-            Close Review
-          </button>
-
+          <button type="button" id="closeReviewBtn">Close Review</button>
         </div>
 
       </div>
@@ -753,58 +569,11 @@
   <!-- EXAMPLUG CONFIGURATION -->
   <script src="../js/config.js"></script>
 
-  <!-- CBT APPLICATION (unchanged) -->
+  <!-- CBT APPLICATION -->
   <script src="../js/cbt.js"></script>
 
-  <!-- CALCULATOR (new): must load after cbt.js -->
+  <!-- CALCULATOR: must load after cbt.js -->
   <script src="../js/calculator.js"></script>
-
-  <script>
-    (() => {
-      const subjectSelect = document.getElementById('subjectSelect');
-      const examModeSelect = document.getElementById('examModeSelect');
-      const subjectField = subjectSelect.closest('.setup-field');
-      const comboSubjectsField = document.getElementById('comboSubjectsField');
-      const comboSelects = Array.from({ length: 4 }, (_, index) =>
-        document.getElementById(`comboSubject${index + 1}`)
-      );
-      const addSubjectBtn = document.getElementById('addSubjectBtn');
-
-      function syncSubjectOptions() {
-        comboSelects.forEach((select) => {
-          const selectedValue = select.value;
-          select.replaceChildren(...Array.from(subjectSelect.options, (option) => option.cloneNode(true)));
-          select.value = selectedValue;
-        });
-      }
-
-      function updateSubjectMode() {
-        const isCombo = examModeSelect.value === 'jamb-combo';
-        comboSubjectsField.hidden = !isCombo;
-        subjectField.hidden = isCombo;
-        subjectSelect.required = !isCombo;
-        comboSelects.forEach((select) => {
-          select.required = isCombo;
-        });
-        addSubjectBtn.hidden = isCombo;
-      }
-
-      addSubjectBtn.addEventListener('click', () => {
-        examModeSelect.value = 'jamb-combo';
-        updateSubjectMode();
-        comboSelects[0].focus();
-      });
-
-      examModeSelect.addEventListener('change', updateSubjectMode);
-      comboSelects[0].addEventListener('change', () => {
-        subjectSelect.value = comboSelects[0].value;
-      });
-
-      new MutationObserver(syncSubjectOptions).observe(subjectSelect, { childList: true, subtree: true });
-      syncSubjectOptions();
-      updateSubjectMode();
-    })();
-  </script>
 
 </body>
 </html>
