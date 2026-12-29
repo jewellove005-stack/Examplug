@@ -122,41 +122,46 @@
     );
   }
 
-  // GOOGLE OAUTH
 
-  async function signInWithGoogle(button, normalText) {
-    const client = getClient();
-    if (!client) return;
+// GOOGLE OAUTH
 
-    setLoading(button, true, normalText);
+async function signInWithGoogle(button, normalText) {
+  const client = getClient();
+  if (!client) return;
 
-    try {
-      const redirectTo = `${window.location.origin}/login.html`;
+  setLoading(button, true, normalText);
 
-      const { data, error } = await client.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo,
-          skipBrowserRedirect: true
+  try {
+    const redirectTo = `${window.location.origin}/login.html`;
+
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo,
+        skipBrowserRedirect: true,
+        queryParams: {
+          prompt: "select_account"
         }
-      });
-
-      if (error) throw error;
-
-      if (!data?.url) {
-        throw new Error("Google sign-in URL could not be generated.");
       }
+    });
 
-      window.location.assign(data.url);
+    if (error) throw error;
 
-    } catch (error) {
-      console.error("ExamPlug Google authentication error:", error);
-
-      showMessage(getFriendlyError(error));
-      setLoading(button, false, normalText);
+    if (!data?.url) {
+      throw new Error("Google sign-in URL could not be generated.");
     }
-  }
 
+    window.location.assign(data.url);
+
+  } catch (error) {
+    console.error("ExamPlug Google authentication error:", error);
+
+    showMessage(getFriendlyError(error));
+    setLoading(button, false, normalText);
+  }
+}
+
+ 
   // LOGIN BUTTON
 
   const loginButton = document.getElementById(

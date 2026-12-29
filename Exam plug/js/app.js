@@ -1,228 +1,432 @@
 
+/* =====================================================
+   EXAMPLUG — MAIN APPLICATION
+   Homepage authentication, announcements and PWA
+===================================================== */
+
 (() => {
   "use strict";
 
-  const supabaseClient = window.examplugSupabase || null;
+  const CONFIG = {
+    studentDashboard: "Pages/Student-dashboard.html",
+    adminDashboard: "Pages/admin-dashboard.html",
+    loginPage: "login.html",
+    registerPage: "register.html",
+    serviceWorker: "/pwabuilder-adv-sw.js",
+    announcementLimit: 6
+  };
 
-  const STUDENT_DASHBOARD = "Pages/Student-dashboard.html";
-  const ADMIN_DASHBOARD = "Pages/admin-dashboard.html";
+  const client = window.examplugSupabase || null;
 
-  function showMessage(message, type = "error") {
-    const box = document.getElementById("auth-message");
-    if (!box) return;
+  let currentUserRoute = null;
+  let deferredInstallPrompt = null;
 
-    box.textContent = message;
-    box.className = `auth-message is-visible is-${type}`;
+  /* =====================================================
+     1. GENERAL HELPERS
+  ===================================================== */
+
+  function logError(message, error) {
+    console.error(`[ExamPlug] ${message}`, error || "");
   }
 
-  function setLoading(button, loading, normalText) {
-    if (!button) return;
-
-    button.disabled = loading;
-    button.textContent = loading
-      ? "Connecting to Google..."
-      : normalText;
-  }
-
-  function getClient() {
-    if (!supabaseClient) {
-      showMessage(
-        "ExamPlug could not connect to Supabase. Please refresh and try again."
-      );
-      return null;
-    }
-
-    return supabaseClient;
-  }
-
-  function getFriendlyError(error) {
-    const message = String(error?.message || "");
-
-    if (/popup|blocked/i.test(message)) {
-      return "Google sign-in could not open. Please allow the sign-in redirect and try again.";
-    }
-
-    if (/network|fetch/i.test(message)) {
-      return "Network error. Check your internet connection and try again.";
-    }
-
-    if (/provider is not enabled/i.test(message)) {
-      return "Google sign-in is not currently available. Please contact the administrator.";
-    }
-
-    if (/access_denied/i.test(message)) {
-      return "Google sign-in was cancelled.";
-    }
-
-    if (/rate limit|too many requests/i.test(message)) {
-      return "Too many attempts. Please wait a little before trying again.";
-    }
-
-    return "Google sign-in failed. Please try again.";
-  }
-
-  // ------------------------------------------
-  // PROFILE VERIFICATION AND DASHBOARD ROUTING
-  // ------------------------------------------
-
-  async function verifyProfileAndRedirect(client, user) {
-    if (!user?.id) {
-      throw new Error("Authentication could not be verified.");
-    }
-
-    const { data: profile, error } = await client
-      .from("profiles")
-      .select("role, approval_status")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (error) {
-      console.error("ExamPlug profile lookup error:", error);
-      await client.auth.signOut();
-
-      throw new Error(
-        "We couldn't verify your ExamPlug profile. Please try again later."
-      );
-    }
-
-    if (!profile) {
-      await client.auth.signOut();
-
-      throw new Error(
-        "Your ExamPlug profile is not ready. Please contact the administrator."
-      );
-    }
-
-    if (profile.approval_status !== "approved") {
-      await client.auth.signOut();
-
-      if (profile.approval_status === "rejected") {
-        throw new Error(
-          "Your account access has been restricted. Please contact the administrator."
-        );
-      }
-
-      throw new Error(
-        "Your account is not currently approved for access."
-      );
-    }
-
-    if (profile.role === "admin") {
-      window.location.replace(ADMIN_DASHBOARD);
-      return;
-    }
-
-    if (profile.role === "student") {
-      window.location.replace(STUDENT_DASHBOARD);
-      return;
-    }
-
-    await client.auth.signOut();
-
-    throw new Error(
-      "Your account role is not recognised. Please contact the administrator."
+  function isApprovedProfile(profile) {
+    return (
+      profile &&
+      profile.approval_status === "approved" &&
+      ["student", "admin"].includes(profile.role)
     );
   }
 
-  // ------------------------------------------
-  // GOOGLE OAUTH
-  // ------------------------------------------
-
-  async function signInWithGoogle(button, normalText) {
-  const client = getClient();
-  if (!client) return;
-
-  setLoading(button, true, normalText);
-
-  try {
-    const redirectTo = `${window.location.origin}/login.html`;
-
-    const { data, error } = await client.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo,
-        skipBrowserRedirect: true
-      }
-    });
-
-    if (error) throw error;
-
-    if (!data?.url) {
-      throw new Error("Google sign-in URL could not be generated.");
+  function getDashboard(profile) {
+    if (profile.role === "admin") {
+      return CONFIG.adminDashboard;
     }
 
-    window.location.assign(data.url);
-
-  } catch (error) {
-    console.error("ExamPlug Google authentication error:", error);
-
-    showMessage(getFriendlyError(error));
-    setLoading(button, false, normalText);
+    return CONFIG.studentDashboard;
   }
-}
 
-  // ------------------------------------------
-  // LOGIN BUTTON
-  // ------------------------------------------
+  /* =====================================================
+     2. HOMEPAGE NAVIGATION
+  ===================================================== */
 
-  const loginButton = document.getElementById(
-    "google-login-button"
-  );
+  function updateHomepageLinks(route) {
+    currentUserRoute = route || null;
 
-  if (loginButton) {
-    loginButton.addEventListener("click", () => {
-      signInWithGoogle(
-        loginButton,
-        "Continue with Google"
+    const authenticated = Boolean(route);
+
+    const navActions = document.querySelector(".nav-actions");
+
+    if (navActions) {
+      const loginLink = navActions.querySelector(
+        'a[href="login.html"]'
       );
+
+      const registerLink = navActions.querySelector(
+        'a[href="register.html"]'
+      );
+
+      if (loginLink) {
+        if (authenticated) {
+          loginLink.textContent = "Dashboard";
+          loginLink.href = route;
+          loginLink.setAttribute(
+            "aria-label",
+            "Open your ExamPlug dashboard"
+          );
+        } else {
+          loginLink.textContent = "Log in";
+          loginLink.href = CONFIG.loginPage;
+        }
+      }
+
+      if (registerLink) {
+        if (authenticated) {
+          registerLink.textContent = "Open dashboard";
+          registerLink.href = route;
+        } else {
+          registerLink.textContent = "Get started";
+          registerLink.href = CONFIG.registerPage;
+        }
+      }
+    }
+
+    const homepageCTAs = document.querySelectorAll(
+      '.hero-actions a[href="register.html"], ' +
+      '.cta-section a[href="register.html"], ' +
+      'a[href="register.html"].start-preparing'
+    );
+
+    homepageCTAs.forEach(link => {
+      if (authenticated) {
+        link.href = route;
+        link.setAttribute("aria-label", "Open your ExamPlug dashboard");
+      } else {
+        link.href = CONFIG.registerPage;
+        link.removeAttribute("aria-label");
+      }
     });
   }
 
-  // ------------------------------------------
-  // REGISTRATION BUTTON
-  // ------------------------------------------
+  /* =====================================================
+     3. AUTHENTICATION AND PROFILE VERIFICATION
+  ===================================================== */
 
-  const registerButton = document.getElementById(
-    "google-register-button"
-  );
+  async function getVerifiedUserRoute(user) {
+    if (!user?.id || !client) return null;
 
-  if (registerButton) {
-    registerButton.addEventListener("click", () => {
-      signInWithGoogle(
-        registerButton,
-        "Sign up with Google"
-      );
-    });
+    try {
+      const { data: profile, error } = await client
+        .from("profiles")
+        .select("role, approval_status")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        logError("Profile verification failed.", error);
+        return null;
+      }
+
+      if (!isApprovedProfile(profile)) {
+        return null;
+      }
+
+      return getDashboard(profile);
+
+    } catch (error) {
+      logError("Unexpected profile verification error.", error);
+      return null;
+    }
   }
 
-  // ------------------------------------------
-  // HANDLE GOOGLE OAUTH CALLBACK
-  // ------------------------------------------
-
-  async function handleExistingSession() {
-    const client = getClient();
-    if (!client) return;
+  async function syncHomepageSession() {
+    if (!client) {
+      logError("Supabase client is unavailable.");
+      updateHomepageLinks(null);
+      return;
+    }
 
     try {
       const { data, error } = await client.auth.getSession();
 
       if (error) throw error;
 
-      if (data.session?.user) {
-        await verifyProfileAndRedirect(
-          client,
-          data.session.user
-        );
-      }
-    } catch (error) {
-      console.error("ExamPlug session verification error:", error);
+      const user = data?.session?.user;
 
-      showMessage(
-        error.message || "Unable to verify your session. Please try again."
-      );
+      if (!user) {
+        updateHomepageLinks(null);
+        return;
+      }
+
+      const route = await getVerifiedUserRoute(user);
+
+      if (!route) {
+        // Do not expose dashboard navigation to an
+        // account whose profile could not be verified.
+        updateHomepageLinks(null);
+        return;
+      }
+
+      updateHomepageLinks(route);
+
+    } catch (error) {
+      logError("Could not check the current session.", error);
+      updateHomepageLinks(null);
     }
   }
 
-  handleExistingSession();
+  function listenForAuthenticationChanges() {
+    if (!client) return;
+
+    client.auth.onAuthStateChange((event, session) => {
+      // Defer the profile query outside the auth callback.
+      Promise.resolve().then(async () => {
+        if (!session?.user) {
+          updateHomepageLinks(null);
+          return;
+        }
+
+        const route = await getVerifiedUserRoute(session.user);
+        updateHomepageLinks(route);
+      });
+    });
+  }
+
+  /* =====================================================
+     4. PUBLIC ANNOUNCEMENTS
+  ===================================================== */
+
+  function initAnnouncements() {
+    const list = document.getElementById(
+      "publicAnnouncementsList"
+    );
+
+    if (!list) return;
+
+    const message = document.getElementById(
+      "publicAnnouncementsMessage"
+    );
+
+    const refreshButton = document.getElementById(
+      "refreshAnnouncements"
+    );
+
+    let loading = false;
+
+    function showMessage(text) {
+      if (message) message.textContent = text;
+    }
+
+    function formatDate(value) {
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) return "";
+
+      return date.toLocaleDateString("en-NG", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function makeCard(item) {
+      const card = document.createElement("article");
+      card.className = "announcement-card";
+
+      const category = document.createElement("span");
+      category.className = "announcement-category";
+      category.textContent = item.category || "General";
+
+      const title = document.createElement("h3");
+      title.textContent = item.title || "Announcement";
+
+      const content = document.createElement("p");
+      content.textContent = item.content || "";
+
+      const date = document.createElement("time");
+      date.className = "announcement-date";
+      date.dateTime = item.created_at || "";
+      date.textContent = formatDate(item.created_at);
+
+      card.append(category, title, content, date);
+
+      return card;
+    }
+
+    async function loadAnnouncements() {
+      if (loading) return;
+
+      if (!client) {
+        list.replaceChildren();
+        showMessage(
+          "Announcements are temporarily unavailable."
+        );
+        return;
+      }
+
+      loading = true;
+
+      list.replaceChildren();
+
+      const loadingText = document.createElement("p");
+      loadingText.textContent = "Loading announcements...";
+      list.appendChild(loadingText);
+
+      showMessage("");
+
+      try {
+        const { data, error } = await client
+          .from("announcements")
+          .select(
+            "id, title, content, category, created_at"
+          )
+          .eq("is_published", true)
+          .order("created_at", { ascending: false })
+          .limit(CONFIG.announcementLimit);
+
+        if (error) throw error;
+
+        list.replaceChildren();
+
+        if (!data || data.length === 0) {
+          showMessage(
+            "No announcements have been published yet."
+          );
+          return;
+        }
+
+        data.forEach(item => {
+          list.appendChild(makeCard(item));
+        });
+
+      } catch (error) {
+        logError("Announcement loading failed.", error);
+
+        list.replaceChildren();
+
+        showMessage(
+          "We couldn't load announcements. Please refresh and try again."
+        );
+
+      } finally {
+        loading = false;
+      }
+    }
+
+    if (refreshButton) {
+      refreshButton.addEventListener("click", event => {
+        event.preventDefault();
+        loadAnnouncements();
+      });
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        loadAnnouncements();
+      }
+    });
+
+    loadAnnouncements();
+  }
+
+  /* =====================================================
+     5. SERVICE WORKER
+  ===================================================== */
+
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+
+    window.addEventListener("load", async () => {
+      try {
+        const registration =
+          await navigator.serviceWorker.register(
+            CONFIG.serviceWorker
+          );
+
+        console.log(
+          "[ExamPlug] Service worker registered:",
+          registration.scope
+        );
+
+      } catch (error) {
+        logError("Service worker registration failed.", error);
+      }
+    });
+  }
+
+  /* =====================================================
+     6. PWA INSTALLATION
+  ===================================================== */
+
+  function initInstallation() {
+    const installButton = document.getElementById(
+      "installAppBtn"
+    );
+
+    window.addEventListener(
+      "beforeinstallprompt",
+      event => {
+        event.preventDefault();
+
+        deferredInstallPrompt = event;
+
+        if (installButton) {
+          installButton.hidden = false;
+        }
+      }
+    );
+
+    if (installButton) {
+      installButton.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+
+        try {
+          deferredInstallPrompt.prompt();
+
+          const choice =
+            await deferredInstallPrompt.userChoice;
+
+          console.log(
+            "[ExamPlug] Installation:",
+            choice.outcome
+          );
+
+        } catch (error) {
+          logError("Installation prompt failed.", error);
+
+        } finally {
+          deferredInstallPrompt = null;
+          installButton.hidden = true;
+        }
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      console.log("[ExamPlug] App installed.");
+
+      if (installButton) {
+        installButton.hidden = true;
+      }
+    });
+  }
+
+  /* =====================================================
+     7. INITIALISE APPLICATION
+  ===================================================== */
+
+  async function init() {
+    updateHomepageLinks(null);
+
+    registerServiceWorker();
+
+    initAnnouncements();
+
+    initInstallation();
+
+    await syncHomepageSession();
+
+    listenForAuthenticationChanges();
+  }
+
+  init();
 
 })();
